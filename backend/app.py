@@ -4,7 +4,7 @@ import fitz  # PyMuPDF
 
 app = Flask(__name__)
 CORS(app)
-from flask import Flask, request
+from flask import F lask, request
 from flask_cors import CORS
 import fitz  # PyMuPDF
 

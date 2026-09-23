@@ -58,3 +58,43 @@ function App() {
 }
 
 export default App;
+.extracted-text,
+.summary-box,
+.quiz-box {
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+
+.guided-note {
+  color: #555555;
+  font-size: 14px;
+}
+
+.quiz-feedback {
+  margin-top: 12px;
+  font-weight: 600;
+}
+
+.quiz-correct {
+  color: #1a7f37;
+}
+
+.quiz-warning {
+  color: #b35900;
+}
+
+button {
+  margin-top: 10px;
+  margin-right: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+textarea {
+  width: 100%;
+  max-width: 500px;
+  font-family: inherit;
+  padding: 8px;
+}
