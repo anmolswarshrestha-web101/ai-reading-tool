@@ -1,51 +1,70 @@
-from flask import Flask, request
+from flask import Flask, request, jsonify
 from flask_cors import CORS
-import fitz  # PyMuPDF
+import os
+import fitz
 
 app = Flask(__name__)
 CORS(app)
-from flask import F lask, request
-from flask_cors import CORS
-import fitz  # PyMuPDF
 
-app = Flask(__name__)
-CORS(app)  # allows the React frontend (different port) to call this API
+UPLOAD_FOLDER = "uploads"
 
-# 👇 paste the database code HERE, right below CORS(app)
-from flask_sqlalchemy import SQLAlchemy
-from datetime import datetime
-
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///app.db"
-db = SQLAlchemy(app)
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 
-class Paper(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    title = db.Column(db.String(200), nullable=False)
-    abstract = db.Column(db.Text, nullable=True)
-    uploaded_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+def extract_text_from_pdf(file_path):
+    document = fitz.open(file_path)
 
-    def __repr__(self):
-        return f"<Paper {self.title}>"
+    text = ""
+
+    for page in document:
+        text += page.get_text()
+
+    document.close()
+
+    return text
 
 
-@app.route("/health")
-def health():
-    """Confirms the server is running."""
-    return {"status": "ok"}
+@app.route("/")
+def home():
+    return jsonify({
+        "message": "AI Academic Reading Tool backend is running"
+    })
 
 
 @app.route("/upload", methods=["POST"])
-def upload():
-    """Accepts a PDF file and returns its extracted text."""
+def upload_pdf():
+
     if "file" not in request.files:
-        return {"error": "No file provided"}, 400
+        return jsonify({
+            "error": "No file uploaded"
+        }), 400
 
-    uploaded_file = request.files["file"]
-    document = fitz.open(stream=uploaded_file.read(), filetype="pdf")
-    extracted_text = "\n".join(page.get_text() for page in document)
+    file = request.files["file"]
 
-    return {"text": extracted_text}
+    if file.filename == "":
+        return jsonify({
+            "error": "No file selected"
+        }), 400
+
+    if not file.filename.lower().endswith(".pdf"):
+        return jsonify({
+            "error": "Only PDF files are allowed"
+        }), 400
+
+    file_path = os.path.join(
+        UPLOAD_FOLDER,
+        file.filename
+    )
+
+    file.save(file_path)
+
+    extracted_text = extract_text_from_pdf(file_path)
+
+    return jsonify({
+        "message": "PDF uploaded and text extracted successfully",
+        "filename": file.filename,
+        "text": extracted_text
+    })
 
 
 if __name__ == "__main__":
