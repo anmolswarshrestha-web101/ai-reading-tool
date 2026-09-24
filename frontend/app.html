@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Readly AI — Intelligent Academic Reading</title>
+
+    <style>
+
+        :root {
+            --bg: #07080c;
+            --sidebar: #0b0d12;
+            --surface: #10131a;
+            --surface-2: #151923;
+            --surface-3: #1b202b;
+            --border: rgba(255,255,255,0.08);
+            --text: #f4f6fb;
+            --muted: #8f98aa;
+            --primary: #7c5cff;
+            --primary-2: #9a7cff;
+            --success: #38d996;
+            --danger: #ff647c;
+            --warning: #f5c451;
+            --shadow: 0 20px 60px rgba(0,0,0,.35);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family:
+                Inter,
+                ui-sans-serif,
+                system-ui,
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                sans-serif;
+
+            background:
+                radial-gradient(
+                    circle at 75% 10%,
+                    rgba(124,92,255,.12),
+                    transparent 30%
+                ),
+                radial-gradient(
+                    circle at 20% 80%,
+                    rgba(56,217,150,.04),
+                    transparent 25%
+                ),
+                var(--bg);
+
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* =========================
+           SIDEBAR
+        ========================= */
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+
+            width: 270px;
+            height: 100vh;
+
+            background:
+                linear-gradient(
+                    180deg,
+                    rgba(16,19,26,.98),
+                    rgba(8,9,13,.98)
+                );
+
+            border-right: 1px solid var(--border);
+
+            display: flex;
+            flex-direction: column;
+
+            padding: 26px 18px;
+
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            padding: 8px 12px 28px;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+
+            border-radius: 12px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    var(--primary),
+                    #4e35b5
+                );
+
+            box-shadow:
+                0 10px 30px rgba(124,92,255,.25);
+
+            font-size: 19px;
+            font-weight: 800;
+        }
+
+        .brand-text {
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -.4px;
+        }
+
+        .brand-text span {
+            color: var(--primary-2);
+        }
+
+        .user-card {
+            padding: 13px;
+            margin-bottom: 24px;
+
+            background: rgba(255,255,255,.035);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .avatar {
+            width: 39px;
+            height: 39px;
+
+            flex-shrink: 0;
+
+            border-radius: 11px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #8c6cff,
+                    #6040dc
+                );
+
+            font-weight: 800;
+        }
+
+        .user-info {
+            min-width: 0;
+        }
+
+        .user-label {
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 3px;
+        }
+
+        .username {
+            font-size: 13px;
+            font-weight: 700;
+
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .nav-title {
+            color: #626b7b;
+
+            font-size: 10px;
+            font-weight: 800;
+
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+
+            padding: 0 12px 9px;
+        }
+
+        .nav {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .nav-button {
+            width: 100%;
+
+            display: flex;
+            align-items: center;
+
+            gap: 12px;
+
+            padding: 12px 13px;
+
+            border: 1px solid transparent;
+            border-radius: 11px;
+
+            background: transparent;
+
+            color: #8e96a7;
+
+            font-size: 13px;
+            font-weight: 600;
+
+            text-align: left;
+
+            transition:
+                background .2s,
+                color .2s,
+                border .2s;
+        }
+
+        .nav-button:hover {
+            background: rgba(255,255,255,.035);
+            color: #fff;
+        }
+
+        .nav-button.active {
+            background:
+                linear-gradient(
+                    90deg,
+                    rgba(124,92,255,.17),
+                    rgba(124,92,255,.05)
+                );
+
+            border-color: rgba(124,92,255,.2);
+
+            color: #fff;
+        }
+
+        .nav-icon {
+            width: 18px;
+            text-align: center;
+            opacity: .9;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+        }
+
+        .logout {
+            width: 100%;
+
+            display: flex;
+            align-items: center;
+
+            gap: 11px;
+
+            padding: 12px 13px;
+
+            border: 1px solid var(--border);
+            border-radius: 11px;
+
+            background: transparent;
+
+            color: #8e96a7;
+
+            font-weight: 600;
+            font-size: 13px;
+
+            transition: .2s;
+        }
+
+        .logout:hover {
+            background: rgba(255,100,124,.07);
+            border-color: rgba(255,100,124,.2);
+            color: #ff8092;
+        }
+
+        /* =========================
+           MAIN
+        ========================= */
+
+        .main {
+            margin-left: 270px;
+            min-height: 100vh;
+
+            padding: 34px 46px 60px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+
+            margin-bottom: 32px;
+        }
+
+        .eyebrow {
+            color: var(--primary-2);
+
+            text-transform: uppercase;
+
+            letter-spacing: 1.4px;
+
+            font-size: 10px;
+            font-weight: 800;
+
+            margin-bottom: 8px;
+        }
+
+        .topbar h1 {
+            font-size: 30px;
+            letter-spacing: -.8px;
+
+            margin-bottom: 7px;
+        }
+
+        .topbar-subtitle {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .status-pill {
+            display: flex;
+            align-items: center;
+
+            gap: 8px;
+
+            padding: 8px 12px;
+
+            border-radius: 99px;
+
+            background: rgba(56,217,150,.07);
+            border: 1px solid rgba(56,217,150,.15);
+
+            color: #7de7b9;
+
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+
+            border-radius: 50%;
+
+            background: var(--success);
+
+            box-shadow:
+                0 0 12px rgba(56,217,150,.7);
+        }
+
+        /* =========================
+           CARDS
+        ========================= */
+
+        .card {
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(20,23,31,.96),
+                    rgba(13,15,21,.96)
+                );
+
+            border: 1px solid var(--border);
+
+            border-radius: 18px;
+
+            padding: 25px;
+
+            box-shadow: var(--shadow);
+        }
+
+        .card + .card {
+            margin-top: 18px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 17px;
+            font-weight: 750;
+
+            letter-spacing: -.2px;
+        }
+
+        .card-description {
+            color: var(--muted);
+
+            font-size: 12px;
+
+            line-height: 1.6;
+
+            margin-top: 5px;
+        }
+
+        /* =========================
+           DASHBOARD HERO
+        ========================= */
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+
+            padding: 34px;
+
+            background:
+                radial-gradient(
+                    circle at 85% 20%,
+                    rgba(124,92,255,.2),
+                    transparent 35%
+                ),
+                linear-gradient(
+                    135deg,
+                    #151322,
+                    #10131a
+                );
+        }
+
+        .hero::after {
+            content: "";
+
+            position: absolute;
+
+            width: 180px;
+            height: 180px;
+
+            right: -80px;
+            bottom: -90px;
+
+            border-radius: 50%;
+
+            border: 1px solid rgba(124,92,255,.2);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+
+            max-width: 680px;
+        }
+
+        .hero h2 {
+            font-size: 28px;
+            line-height: 1.2;
+
+            letter-spacing: -.8px;
+
+            margin-bottom: 12px;
+        }
+
+        .hero p {
+            color: #a4abba;
+
+            line-height: 1.7;
+
+            font-size: 13px;
+
+            max-width: 610px;
+        }
+
+        .hero-actions {
+            display: flex;
+
+            gap: 10px;
+
+            margin-top: 23px;
+        }
+
+        .primary {
+            border: 0;
+
+            padding: 12px 18px;
+
+            border-radius: 10px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    var(--primary),
+                    #6244db
+                );
+
+            color: white;
+
+            font-weight: 750;
+            font-size: 12px;
+
+            box-shadow:
+                0 10px 25px rgba(124,92,255,.2);
+
+            transition: .2s;
+        }
+
+        .primary:hover {
+            transform: translateY(-1px);
+
+            box-shadow:
+                0 14px 30px rgba(124,92,255,.28);
+        }
+
+        .secondary {
+            border: 1px solid var(--border);
+
+            padding: 12px 18px;
+
+            border-radius: 10px;
+
+            background: rgba(255,255,255,.035);
+
+            color: #d7dbe4;
+
+            font-weight: 700;
+            font-size: 12px;
+
+            transition: .2s;
+        }
+
+        .secondary:hover {
+            background: rgba(255,255,255,.07);
+        }
+
+        button:disabled {
+            opacity: .55;
+
+            cursor: not-allowed;
+
+            transform: none !important;
+        }
+
+        /* =========================
+           DASHBOARD GRID
+        ========================= */
+
+        .stats-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, minmax(0, 1fr));
+
+            gap: 15px;
+
+            margin-top: 18px;
+        }
+
+        .stat {
+            padding: 19px;
+
+            background: rgba(255,255,255,.025);
+
+            border: 1px solid var(--border);
+
+            border-radius: 14px;
+        }
+
+        .stat-label {
+            color: var(--muted);
+
+            font-size: 11px;
+
+            margin-bottom: 9px;
+        }
+
+        .stat-value {
+            font-size: 22px;
+
+            font-weight: 800;
+        }
+
+        /* =========================
+           UPLOAD
+        ========================= */
+
+        .upload-area {
+            border: 1px dashed #343b4b;
+
+            border-radius: 16px;
+
+            padding: 45px 25px;
+
+            text-align: center;
+
+            background:
+                radial-gradient(
+                    circle at center,
+                    rgba(124,92,255,.06),
+                    transparent 55%
+                );
+        }
+
+        .upload-icon {
+            width: 58px;
+            height: 58px;
+
+            margin: 0 auto 17px;
+
+            border-radius: 16px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: rgba(124,92,255,.1);
+
+            border: 1px solid rgba(124,92,255,.2);
+
+            font-size: 25px;
+        }
+
+        .upload-area h2 {
+            font-size: 19px;
+
+            margin-bottom: 7px;
+        }
+
+        .upload-area p {
+            color: var(--muted);
+
+            font-size: 12px;
+        }
+
+        .file-input {
+            margin: 22px auto 0;
+
+            display: block;
+
+            color: var(--muted);
+
+            font-size: 12px;
+        }
+
+        .selected-file {
+            color: #bfc5d1;
+
+            font-size: 12px;
+
+            margin-top: 12px;
+        }
+
+        .status {
+            margin-top: 15px;
+
+            color: var(--muted);
+
+            font-size: 12px;
+        }
+
+        /* =========================
+           READING
+        ========================= */
+
+        .paper-meta {
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, 1fr);
+
+            gap: 10px;
+
+            margin-top: 18px;
+        }
+
+        .meta-box {
+            background: rgba(255,255,255,.025);
+
+            border: 1px solid var(--border);
+
+            border-radius: 12px;
+
+            padding: 13px;
+        }
+
+        .meta-label {
+            color: #697285;
+
+            font-size: 10px;
+
+            text-transform: uppercase;
+
+            letter-spacing: .8px;
+
+            margin-bottom: 6px;
+        }
+
+        .meta-value {
+            color: #e4e7ee;
+
+            font-size: 12px;
+
+            font-weight: 700;
+
+            overflow: hidden;
+
+            text-overflow: ellipsis;
+        }
+
+        .summary {
+            margin-top: 20px;
+
+            color: #c8cdd7;
+
+            font-size: 13px;
+
+            line-height: 1.85;
+
+            background: rgba(0,0,0,.18);
+
+            border: 1px solid var(--border);
+
+            border-radius: 13px;
+
+            padding: 20px;
+        }
+
+        /* =========================
+           GUIDED READING
+        ========================= */
+
+        .guided-list {
+            display: grid;
+
+            gap: 12px;
+        }
+
+        .guided-item {
+            background: rgba(255,255,255,.025);
+
+            border: 1px solid var(--border);
+
+            border-radius: 13px;
+
+            padding: 17px;
+        }
+
+        .guided-item h3 {
+            font-size: 13px;
+
+            margin-bottom: 7px;
+        }
+
+        .guided-item p {
+            color: #aeb5c2;
+
+            font-size: 12px;
+
+            line-height: 1.7;
+        }
+
+        .guided-number {
+            display: inline-flex;
+
+            width: 25px;
+            height: 25px;
+
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 8px;
+
+            background: rgba(124,92,255,.12);
+
+            color: var(--primary-2);
+
+            margin-right: 7px;
+
+            font-size: 11px;
+
+            font-weight: 800;
+        }
+
+        /* =========================
+           QUIZ
+        ========================= */
+
+        .question-box {
+            background: rgba(255,255,255,.025);
+
+            border: 1px solid var(--border);
+
+            border-radius: 14px;
+
+            padding: 19px;
+
+            margin-bottom: 13px;
+        }
+
+        .question-box h3 {
+            font-size: 13px;
+
+            line-height: 1.6;
+
+            margin-bottom: 14px;
+        }
+
+        .quiz-options {
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 8px;
+        }
+
+        .quiz-options label {
+            display: block;
+
+            padding: 11px 13px;
+
+            background: rgba(0,0,0,.16);
+
+            border: 1px solid var(--border);
+
+            border-radius: 9px;
+
+            color: #aeb5c2;
+
+            font-size: 12px;
+
+            cursor: pointer;
+
+            transition: .2s;
+        }
+
+        .quiz-options label:hover {
+            border-color: rgba(124,92,255,.4);
+
+            color: white;
+        }
+
+        .quiz-options input {
+            accent-color: var(--primary);
+
+            margin-right: 8px;
+        }
+
+        #quizResult {
+            margin-top: 18px;
+        }
+
+        .quiz-percentage {
+            font-size: 30px;
+
+            font-weight: 850;
+
+            color: var(--success);
+
+            margin: 8px 0;
+        }
+
+        .quiz-score-detail {
+            color: var(--muted);
+
+            font-size: 12px;
+        }
+
+        /* =========================
+           HISTORY
+        ========================= */
+
+        .history-item {
+            padding: 18px;
+
+            background: rgba(255,255,255,.025);
+
+            border: 1px solid var(--border);
+
+            border-radius: 13px;
+
+            margin-bottom: 10px;
+        }
+
+        .history-item h3 {
+            font-size: 14px;
+
+            margin-bottom: 8px;
+        }
+
+        .history-item p {
+            color: var(--muted);
+
+            font-size: 11px;
+
+            margin-top: 5px;
+        }
+
+        .empty-state {
+            color: var(--muted);
+
+            padding: 25px 0;
+
+            text-align: center;
+        }
+
+        .error-state {
+            color: #ff8193;
+
+            padding: 12px 0;
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 950px) {
+
+            .sidebar {
+                width: 220px;
+            }
+
+            .main {
+                margin-left: 220px;
+
+                padding: 28px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 720px) {
+
+            .sidebar {
+                position: relative;
+
+                width: 100%;
+
+                height: auto;
+
+                border-right: none;
+
+                border-bottom: 1px solid var(--border);
+            }
+
+            .nav {
+                flex-direction: row;
+
+                overflow-x: auto;
+            }
+
+            .nav-button {
+                white-space: nowrap;
+            }
+
+            .sidebar-bottom {
+                margin-top: 20px;
+            }
+
+            .main {
+                margin-left: 0;
+
+                padding: 22px 16px 40px;
+            }
+
+            .topbar {
+                flex-direction: column;
+
+                gap: 15px;
+            }
+
+            .hero {
+                padding: 25px;
+            }
+
+            .hero h2 {
+                font-size: 23px;
+            }
+
+            .hero-actions {
+                flex-direction: column;
+            }
+
+            .paper-meta {
+                grid-template-columns: 1fr;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                ✦
+            </div>
+
+            <div class="brand-text">
+                Readly<span>AI</span>
+            </div>
+
+        </div>
+
+
+        <div class="user-card">
+
+            <div
+                class="avatar"
+                id="sidebarAvatar"
+            >
+                U
+            </div>
+
+            <div class="user-info">
+
+                <div class="user-label">
+                    Signed in as
+                </div>
+
+                <div
+                    class="username"
+                    id="sidebarUsername"
+                >
+                    User
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="nav-title">
+            Workspace
+        </div>
+
+
+        <nav class="nav">
+
+            <button
+                class="nav-button active"
+                data-section="dashboardSection"
+            >
+                <span class="nav-icon">⌂</span>
+                Dashboard
+            </button>
+
+
+            <button
+                class="nav-button"
+                data-section="uploadSection"
+            >
+                <span class="nav-icon">＋</span>
+                New Paper
+            </button>
+
+
+            <button
+                class="nav-button"
+                data-section="historySection"
+            >
+                <span class="nav-icon">◷</span>
+                Reading History
+            </button>
+
+        </nav>
+
+
+        <div class="sidebar-bottom">
+
+            <button
+                id="logoutButton"
+                class="logout"
+            >
+                <span>↪</span>
+                Logout
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN -->
+
+    <main class="main">
+
+        <header class="topbar">
+
+            <div>
+
+                <div class="eyebrow">
+                    Intelligent Academic Reading
+                </div>
+
+                <h1 id="pageTitle">
+                    Dashboard
+                </h1>
+
+                <p class="topbar-subtitle">
+
+                    Welcome back,
+
+                    <strong id="loggedInUser">
+                        User
+                    </strong>.
+
+                    Continue your learning journey.
+
+                </p>
+
+            </div>
+
+
+            <div class="status-pill">
+
+                <span class="status-dot"></span>
+
+                AI System Ready
+
+            </div>
+
+        </header>
+
+
+        <!-- DASHBOARD -->
+
+        <section id="dashboardSection">
+
+            <div class="card hero">
+
+                <div class="hero-content">
+
+                    <div class="eyebrow">
+                        Your academic workspace
+                    </div>
+
+                    <h2>
+                        Understand papers.
+                        Learn faster.
+                    </h2>
+
+                    <p>
+
+                        Upload an academic paper and let
+                        Readly AI transform complex material
+                        into an easier reading experience with
+                        summaries, guided learning and knowledge
+                        checks.
+
+                    </p>
+
+
+                    <div class="hero-actions">
+
+                        <button
+                            id="startReadingButton"
+                            class="primary"
+                        >
+                            + Start New Reading
+                        </button>
+
+
+                        <button
+                            id="dashboardHistoryButton"
+                            class="secondary"
+                        >
+                            View History
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="stats-grid">
+
+                <div class="stat">
+
+                    <div class="stat-label">
+                        PLATFORM
+                    </div>
+
+                    <div class="stat-value">
+                        AI Powered
+                    </div>
+
+                </div>
+
+
+                <div class="stat">
+
+                    <div class="stat-label">
+                        SUPPORTED FILES
+                    </div>
+
+                    <div class="stat-value">
+                        PDF / TXT
+                    </div>
+
+                </div>
+
+
+                <div class="stat">
+
+                    <div class="stat-label">
+                        LEARNING MODE
+                    </div>
+
+                    <div class="stat-value">
+                        Guided
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-header">
+
+                    <div>
+
+                        <div class="card-title">
+                            Recent Reading
+                        </div>
+
+                        <div class="card-description">
+                            Your latest reading sessions.
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div id="dashboardRecent">
+                    Loading...
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- UPLOAD -->
+
+        <section
+            id="uploadSection"
+            class="hidden"
+        >
+
+            <div class="card">
+
+                <div class="card-header">
+
+                    <div>
+
+                        <div class="eyebrow">
+                            New session
+                        </div>
+
+                        <div class="card-title">
+                            Upload an Academic Paper
+                        </div>
+
+                        <div class="card-description">
+
+                            Supported formats: PDF and TXT.
+                            Your document will be processed
+                            for the reading workspace.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="upload-area">
+
+                    <div class="upload-icon">
+                        ↑
+                    </div>
+
+                    <h2>
+                        Choose your paper
+                    </h2>
+
+                    <p>
+                        Upload a PDF or TXT document to begin.
+                    </p>
+
+
+                    <input
+                        type="file"
+                        id="pdfFile"
+                        class="file-input"
+                        accept=".pdf,.txt"
+                    >
+
+
+                    <div
+                        id="selectedFile"
+                        class="selected-file"
+                    >
+                        No file selected.
+                    </div>
+
+
+                    <button
+                        id="uploadButton"
+                        class="primary"
+                    >
+                        Upload & Continue
+                    </button>
+
+
+                    <div
+                        id="uploadStatus"
+                        class="status"
+                    ></div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- READING -->
+
+        <section
+            id="readingSection"
+            class="hidden"
+        >
+
+            <!-- PAPER INFORMATION -->
+
+            <div class="card">
+
+                <div class="card-header">
+
+                    <div>
+
+                        <div class="eyebrow">
+                            Active session
+                        </div>
+
+                        <div class="card-title">
+                            Reading Workspace
+                        </div>
+
+                        <div class="card-description">
+                            Your uploaded paper is ready.
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="paper-meta">
+
+                    <div class="meta-box">
+
+                        <div class="meta-label">
+                            Paper
+                        </div>
+
+                        <div
+                            class="meta-value"
+                            id="paperFilename"
+                        >
+                            -
+                        </div>
+
+                    </div>
+
+
+                    <div class="meta-box">
+
+                        <div class="meta-label">
+                            Paper ID
+                        </div>
+
+                        <div
+                            class="meta-value"
+                            id="paperId"
+                        >
+                            -
+                        </div>
+
+                    </div>
+
+
+                    <div class="meta-box">
+
+                        <div class="meta-label">
+                            Session ID
+                        </div>
+
+                        <div
+                            class="meta-value"
+                            id="sessionId"
+                        >
+                            -
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- SUMMARY -->
+
+            <div class="card">
+
+                <div class="card-header">
+
+                    <div>
+
+                        <div class="card-title">
+                            AI Summary
+                        </div>
+
+                        <div class="card-description">
+
+                            Generate an easier-to-understand
+                            version of your paper.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <button
+                    id="summaryButton"
+                    class="primary"
+                >
+                    Generate Summary
+                </button>
+
+
+                <div
+                    id="summaryOutput"
+                    class="summary"
+                >
+                    Click Generate Summary to begin.
+                </div>
+
+            </div>
+
+
+            <!-- GUIDED READING -->
+
+            <div
+                id="guidedSection"
+                class="card hidden"
+            >
+
+                <div class="card-header">
+
+                    <div>
+
+                        <div class="eyebrow">
+                            Learning mode
+                        </div>
+
+                        <div class="card-title">
+                            Guided Reading
+                        </div>
+
+                        <div class="card-description">
+
+                            Use these points to understand the
+                            paper before taking the quiz.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="guidedContent"
+                    class="guided-list"
+                >
+
+                    <div class="guided-item">
+
+                        <h3>
+                            <span class="guided-number">1</span>
+                            Main Idea
+                        </h3>
+
+                        <p>
+                            The main idea of the paper will
+                            appear here after the summary is
+                            generated.
+                        </p>
+
+                    </div>
+
+                    <div class="guided-item">
+
+                        <h3>
+                            <span class="guided-number">2</span>
+                            Key Concepts
+                        </h3>
+
+                        <p>
+                            Review the important concepts
+                            identified from your paper.
+                        </p>
+
+                    </div>
+
+                    <div class="guided-item">
+
+                        <h3>
+                            <span class="guided-number">3</span>
+                            What to Remember
+                        </h3>
+
+                        <p>
+                            Focus on the central message and
+                            important information before taking
+                            the quiz.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- QUIZ -->
+
+            <div
+                id="quizSection"
+                class="card hidden"
+            >
+
+                <div class="card-header">
+
+                    <div>
+
+                        <div class="eyebrow">
+                            Knowledge check
+                        </div>
+
+                        <div class="card-title">
+                            Test Your Understanding
+                        </div>
+
+                        <div class="card-description">
+
+                            Answer every question before
+                            submitting your quiz.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div id="quizContainer">
+                    Loading quiz...
+                </div>
+
+
+                <button
+                    id="submitQuizButton"
+                    class="primary"
+                >
+                    Submit Quiz
+                </button>
+
+
+                <div id="quizResult"></div>
+
+            </div>
+
+
+            <!-- COMPLETION -->
+
+            <div
+                id="completionSection"
+                class="card hidden"
+            >
+
+                <div class="card-header">
+
+                    <div>
+
+                        <div class="eyebrow">
+                            Session complete
+                        </div>
+
+                        <div class="card-title">
+                            Great Work
+                        </div>
+
+                        <div class="card-description">
+
+                            Your reading session has been
+                            completed and your result saved.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <button
+                    id="finishReadingButton"
+                    class="primary"
+                >
+                    Return to Dashboard
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- HISTORY -->
+
+        <section
+            id="historySection"
+            class="hidden"
+        >
+
+            <div class="card">
+
+                <div class="card-header">
+
+                    <div>
+
+                        <div class="eyebrow">
+                            Your activity
+                        </div>
+
+                        <div class="card-title">
+                            Reading History
+                        </div>
+
+                        <div class="card-description">
+
+                            Review your previous papers,
+                            sessions and quiz performance.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div id="historyOutput">
+                    Loading history...
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>

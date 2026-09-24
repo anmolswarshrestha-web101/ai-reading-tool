@@ -1,27 +1,65 @@
+# =========================
 # Python
+# =========================
+
 __pycache__/
 *.py[cod]
+*.pyo
+*.pyd
+
+
+# =========================
+# Virtual Environments
+# =========================
+
 .venv/
 venv/
+venv1/
 
-# Environment variables / secrets
+
+# =========================
+# Environment Variables
+# =========================
+
 .env
-*.env
+.env.*
+!.env.example
 
-# Node
-node_modules/
 
-# Build files
-dist/
-build/
+# =========================
+# Database
+# =========================
 
-# IDE
+*.db
+*.sqlite
+*.sqlite3
+
+
+# =========================
+# Uploaded Files
+# =========================
+
+backend/uploads/*
+
+
+# =========================
+# Keep uploads folder
+# =========================
+
+!backend/uploads/.gitkeep
+
+
+# =========================
+# IDE / Editor
+# =========================
+
 .vscode/
 .idea/
 
-# OS
+
+# =========================
+# Operating System
+# =========================
+
 .DS_Store
 Thumbs.db
-
-# Local SQLite database
-*.db

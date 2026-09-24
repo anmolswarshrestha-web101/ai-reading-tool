@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Sign In | AI Reading
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+
+</head>
+
+
+<body class="auth-page">
+
+
+<div class="auth-shell">
+
+
+    <!-- =====================================================
+         LEFT SIDE
+    ====================================================== -->
+
+    <div class="auth-side">
+
+        <a
+            href="index.html"
+            class="public-logo"
+        >
+
+            <span class="public-logo-mark">
+                AI
+            </span>
+
+            <span>
+                AI Reading
+            </span>
+
+        </a>
+
+
+        <div class="auth-side-content">
+
+            <span class="hero-label">
+                ACADEMIC READING WORKSPACE
+            </span>
+
+            <h1>
+                Continue your
+                <span>research journey.</span>
+            </h1>
+
+            <p>
+                Sign in to access your academic reading
+                workspace, summaries, quizzes and reading history.
+            </p>
+
+        </div>
+
+
+        <div class="auth-side-footer">
+
+            AI-Assisted Academic Reading Tool
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         RIGHT SIDE
+    ====================================================== -->
+
+    <div class="auth-main">
+
+        <a
+            href="index.html"
+            class="back-link"
+        >
+
+            ← Back to home
+
+        </a>
+
+
+        <div class="auth-form-container">
+
+            <span class="hero-label">
+                WELCOME BACK
+            </span>
+
+
+            <h2>
+                Sign in
+            </h2>
+
+
+            <p class="auth-description">
+
+                Enter your account details to continue.
+
+            </p>
+
+
+            <!-- =================================================
+                 LOGIN FORM
+            ================================================== -->
+
+            <form id="loginForm">
+
+
+                <label for="loginUsername">
+
+                    Username
+
+                </label>
+
+
+                <input
+                    type="text"
+                    id="loginUsername"
+                    placeholder="Enter your username"
+                    autocomplete="username"
+                    required
+                >
+
+
+
+                <label for="loginPassword">
+
+                    Password
+
+                </label>
+
+
+                <input
+                    type="password"
+                    id="loginPassword"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+
+
+
+                <button
+                    type="submit"
+                    id="loginButton"
+                    class="auth-submit"
+                >
+
+                    Sign In
+
+                </button>
+
+
+
+                <p
+                    id="loginStatus"
+                    class="auth-status"
+                ></p>
+
+
+            </form>
+
+
+
+            <!-- =================================================
+                 REGISTER LINK
+            ================================================== -->
+
+            <div class="auth-switch">
+
+                <span>
+
+                    Don't have an account?
+
+                </span>
+
+
+                <a href="register.html">
+
+                    Create an account
+
+                </a>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+</div>
+
+
+<!-- ==========================================================
+     AUTH JAVASCRIPT
+=========================================================== -->
+
+<script
+    src="auth.js"
+    defer
+></script>
+
+
+</body>
+
+</html>

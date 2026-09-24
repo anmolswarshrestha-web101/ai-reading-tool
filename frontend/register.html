@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Create Account | AI Reading
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+
+</head>
+
+
+<body class="auth-page">
+
+
+<div class="auth-shell">
+
+
+    <!-- =====================================================
+         LEFT SIDE
+    ====================================================== -->
+
+    <div class="auth-side">
+
+        <a
+            href="index.html"
+            class="public-logo"
+        >
+
+            <span class="public-logo-mark">
+                AI
+            </span>
+
+            <span>
+                AI Reading
+            </span>
+
+        </a>
+
+
+        <div class="auth-side-content">
+
+            <span class="hero-label">
+                ACADEMIC READING WORKSPACE
+            </span>
+
+            <h1>
+
+                Build your
+                <span>research workspace.</span>
+
+            </h1>
+
+
+            <p>
+
+                Create an account to organise academic
+                papers, summaries, quizzes and reading history.
+
+            </p>
+
+        </div>
+
+
+        <div class="auth-side-footer">
+
+            AI-Assisted Academic Reading Tool
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         RIGHT SIDE
+    ====================================================== -->
+
+    <div class="auth-main">
+
+        <a
+            href="index.html"
+            class="back-link"
+        >
+
+            ← Back to home
+
+        </a>
+
+
+
+        <div class="auth-form-container">
+
+
+            <span class="hero-label">
+
+                GET STARTED
+
+            </span>
+
+
+
+            <h2>
+
+                Create account
+
+            </h2>
+
+
+
+            <p class="auth-description">
+
+                Create your account to start using
+                the academic reading workspace.
+
+            </p>
+
+
+
+            <!-- =================================================
+                 REGISTER FORM
+            ================================================== -->
+
+            <form id="registerForm">
+
+
+                <label for="registerUsername">
+
+                    Username
+
+                </label>
+
+
+                <input
+                    type="text"
+                    id="registerUsername"
+                    placeholder="Choose a username"
+                    autocomplete="username"
+                    required
+                >
+
+
+
+                <label for="registerPassword">
+
+                    Password
+
+                </label>
+
+
+                <input
+                    type="password"
+                    id="registerPassword"
+                    placeholder="Create a password"
+                    autocomplete="new-password"
+                    required
+                >
+
+
+
+                <label for="confirmPassword">
+
+                    Confirm Password
+
+                </label>
+
+
+                <input
+                    type="password"
+                    id="confirmPassword"
+                    placeholder="Enter your password again"
+                    autocomplete="new-password"
+                    required
+                >
+
+
+
+                <button
+                    type="submit"
+                    id="registerButton"
+                    class="auth-submit"
+                >
+
+                    Create Account
+
+                </button>
+
+
+
+                <p
+                    id="registerStatus"
+                    class="auth-status"
+                ></p>
+
+
+            </form>
+
+
+
+            <!-- =================================================
+                 LOGIN LINK
+            ================================================== -->
+
+            <div class="auth-switch">
+
+                <span>
+
+                    Already have an account?
+
+                </span>
+
+
+                <a href="login.html">
+
+                    Sign in
+
+                </a>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+</div>
+
+
+<!-- ==========================================================
+     AUTH JAVASCRIPT
+=========================================================== -->
+
+<script
+    src="auth.js"
+    defer
+></script>
+
+
+</body>
+
+</html>
