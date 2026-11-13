@@ -1,9 +1,8 @@
 // ============================================================
-// AUTHENTICATION JAVASCRIPT
+// READLYAI AUTHENTICATION JAVASCRIPT
 // ============================================================
 
 // Use the same server that is serving the frontend.
-// This prevents localhost / 127.0.0.1 session problems.
 const API_URL = window.location.origin;
 
 
@@ -27,20 +26,29 @@ async function apiRequest(url, options = {}) {
         }
     );
 
+
     let data;
 
     try {
+
         data = await response.json();
+
     } catch (error) {
-        throw new Error("The server returned an invalid response.");
+
+        throw new Error(
+            "The server returned an invalid response."
+        );
     }
+
 
     if (!response.ok) {
 
         throw new Error(
-            data.error || "Something went wrong."
+            data.error ||
+            "Something went wrong."
         );
     }
+
 
     return data;
 }
@@ -50,7 +58,9 @@ async function apiRequest(url, options = {}) {
 // LOGIN
 // ============================================================
 
-const loginForm = document.getElementById("loginForm");
+const loginForm =
+    document.getElementById("loginForm");
+
 
 if (loginForm) {
 
@@ -60,17 +70,26 @@ if (loginForm) {
 
             event.preventDefault();
 
+
             const usernameInput =
-                document.getElementById("loginUsername");
+                document.getElementById(
+                    "loginUsername"
+                );
 
             const passwordInput =
-                document.getElementById("loginPassword");
+                document.getElementById(
+                    "loginPassword"
+                );
 
             const message =
-                document.getElementById("loginStatus");
+                document.getElementById(
+                    "loginStatus"
+                );
 
             const button =
-                document.getElementById("loginButton");
+                document.getElementById(
+                    "loginButton"
+                );
 
 
             const username =
@@ -105,18 +124,18 @@ if (loginForm) {
 
                             body: JSON.stringify({
                                 username: username,
-                                password: password
+                                password: password,
+                                remember: document.getElementById("rememberMe")?.checked || false
                             })
                         }
                     );
 
 
                 message.textContent =
-                    data.message || "Login successful.";
+                    data.message ||
+                    "Login successful.";
 
 
-                // Give the browser a moment to save
-                // the session cookie before changing page.
                 setTimeout(
                     function () {
 
@@ -129,6 +148,11 @@ if (loginForm) {
 
 
             } catch (error) {
+
+                console.error(
+                    "Login error:",
+                    error
+                );
 
                 message.textContent =
                     error.message;
@@ -146,7 +170,9 @@ if (loginForm) {
 // ============================================================
 
 const registerForm =
-    document.getElementById("registerForm");
+    document.getElementById(
+        "registerForm"
+    );
 
 
 if (registerForm) {
@@ -159,19 +185,29 @@ if (registerForm) {
 
 
             const usernameInput =
-                document.getElementById("registerUsername");
+                document.getElementById(
+                    "registerUsername"
+                );
 
             const passwordInput =
-                document.getElementById("registerPassword");
+                document.getElementById(
+                    "registerPassword"
+                );
 
             const confirmPasswordInput =
-                document.getElementById("confirmPassword");
+                document.getElementById(
+                    "confirmPassword"
+                );
 
             const message =
-                document.getElementById("registerStatus");
+                document.getElementById(
+                    "registerStatus"
+                );
 
             const button =
-                document.getElementById("registerButton");
+                document.getElementById(
+                    "registerButton"
+                );
 
 
             const username =
@@ -184,7 +220,11 @@ if (registerForm) {
                 confirmPasswordInput.value;
 
 
-            if (!username || !password || !confirmPassword) {
+            if (
+                !username ||
+                !password ||
+                !confirmPassword
+            ) {
 
                 message.textContent =
                     "Please fill in all fields.";
@@ -193,7 +233,10 @@ if (registerForm) {
             }
 
 
-            if (password !== confirmPassword) {
+            if (
+                password !==
+                confirmPassword
+            ) {
 
                 message.textContent =
                     "Passwords do not match.";
@@ -250,6 +293,11 @@ if (registerForm) {
 
 
             } catch (error) {
+
+                console.error(
+                    "Registration error:",
+                    error
+                );
 
                 message.textContent =
                     error.message;

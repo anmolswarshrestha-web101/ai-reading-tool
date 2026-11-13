@@ -1,161 +1,1527 @@
-<!DOCTYPE html>
-<html lang="en">
+﻿<!DOCTYPE html>
 
-<head>
+<html lang="en"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>ReadlyAI — Academic Reading, Made Clear</title> <meta name="description" content="ReadlyAI helps students understand academic research papers through AI-assisted summaries, guided reading and knowledge checks.">
 
-    <meta charset="UTF-8">
+<link rel="stylesheet" href="/style.css?v=week2-final">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+<style>
+/* ONLY FIX: GET STARTED BUTTON */
+.public-page .public-nav-button {
+    background-color: #08080a !important;
+    color: #ffffff !important;
+    border-color: #08080a !important;
+    font-weight: 800 !important;
+    opacity: 1 !important;
+}
 
-    <title>
-        AI-Assisted Academic Reading Tool
-    </title>
+.public-page .public-nav-button:hover {
+    background-color: #18181c !important;
+    color: #ffffff !important;
+}
+    /* =====================================================
+       HOMEPAGE SAFETY STYLES
+       Uses the existing ReadlyAI Week 2 design.
+       These only protect the public homepage.
+       ===================================================== */
 
-    <link
-        rel="stylesheet"
-        href="style.css"
-    >
+    .public-page {
+        min-height: 100vh;
+        background: #070708;
+        color: #f7f7f8;
+        overflow-x: hidden;
+    }
+
+    .public-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 28px 32px;
+    }
+
+    .public-logo {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: #f7f7f8;
+        font-weight: 700;
+        font-size: 21px;
+    }
+
+    .readly-logo {
+        position: relative;
+        width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .readly-star {
+        color: #b9a7ff;
+        font-size: 25px;
+        line-height: 1;
+    }
+
+    .readly-book {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        color: #f7f7f8;
+        font-size: 13px;
+    }
+
+    .readly-wordmark {
+        letter-spacing: -0.03em;
+    }
+
+    .public-nav {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+    }
+
+    .public-nav-link,
+    .public-login-button {
+        color: #a6a6b0;
+        font-size: 14px;
+        transition: color .2s ease;
+    }
+
+    .public-nav-link:hover,
+    .public-login-button:hover {
+        color: #f7f7f8;
+    }
+
+    .public-nav-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        padding: 0 19px;
+        border: 1px solid rgba(255,255,255,.14);
+        border-radius: 10px;
+        background: #f7f7f8;
+        color: #070708;
+        font-size: 14px;
+        font-weight: 650;
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .public-nav-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 28px rgba(0,0,0,.3);
+    }
+
+    /* HERO */
+
+    .hero-section {
+        position: relative;
+        max-width: 1240px;
+        min-height: 720px;
+        margin: 0 auto;
+        padding: 80px 32px 100px;
+        display: grid;
+        grid-template-columns: .88fr 1.12fr;
+        gap: 70px;
+        align-items: center;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 4;
+    }
+
+    .hero-label {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 22px;
+        color: #b9a7ff;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .16em;
+    }
+
+    .hero-label-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #b9a7ff;
+        box-shadow: 0 0 14px rgba(185,167,255,.8);
+    }
+
+    .hero-content h1 {
+        margin: 0;
+        max-width: 620px;
+        font-size: clamp(54px, 6vw, 82px);
+        line-height: .96;
+        letter-spacing: -.065em;
+        font-weight: 700;
+    }
+
+    .hero-content h1 span,
+    .features-heading h2 span,
+    .how-heading span,
+    .cta-content h2 span {
+        color: #b9a7ff;
+    }
+
+    .hero-description {
+        max-width: 570px;
+        margin: 30px 0 0;
+        color: #a6a6b0;
+        font-size: 17px;
+        line-height: 1.75;
+    }
+
+    .hero-buttons {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 34px;
+    }
+
+    .hero-primary-button,
+    .hero-secondary-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 50px;
+        padding: 0 20px;
+        border-radius: 11px;
+        font-size: 14px;
+        font-weight: 650;
+        transition: transform .2s ease, border-color .2s ease, background .2s ease;
+    }
+
+    .hero-primary-button {
+        background: #b9a7ff;
+        color: #09090b;
+        box-shadow: 0 12px 35px rgba(132,105,255,.18);
+    }
+
+    .hero-primary-button:hover {
+        transform: translateY(-3px);
+        background: #c6b7ff;
+    }
+
+    .button-arrow {
+        margin-left: 12px;
+        font-size: 18px;
+    }
+
+    .hero-secondary-button {
+        border: 1px solid rgba(255,255,255,.12);
+        color: #f7f7f8;
+        background: rgba(255,255,255,.025);
+    }
+
+    .hero-secondary-button:hover {
+        transform: translateY(-3px);
+        border-color: rgba(185,167,255,.4);
+        background: rgba(185,167,255,.06);
+    }
+
+    .hero-note {
+        margin-top: 22px;
+        color: #777780;
+        font-size: 12px;
+    }
+
+    .hero-note span {
+        color: #b9a7ff;
+        margin-right: 7px;
+    }
+
+    /* PRODUCT PREVIEW */
+
+    .hero-visual {
+        position: relative;
+        min-height: 530px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        perspective: 1400px;
+    }
+
+    .glow-orb {
+        position: absolute;
+        width: 440px;
+        height: 440px;
+        border-radius: 50%;
+        background: rgba(120,90,255,.16);
+        filter: blur(90px);
+        pointer-events: none;
+    }
+
+    .workspace-window {
+        position: relative;
+        z-index: 2;
+        width: min(670px, 100%);
+        border: 1px solid rgba(255,255,255,.12);
+        border-radius: 18px;
+        overflow: hidden;
+        background: #101014;
+        box-shadow:
+            0 30px 80px rgba(0,0,0,.55),
+            0 0 55px rgba(145,115,255,.08);
+        transform: perspective(1400px) rotateY(-6deg) rotateX(2deg) rotateZ(-1deg);
+        transition: transform .45s ease, box-shadow .45s ease;
+    }
+
+    .workspace-window:hover {
+        transform: perspective(1400px) rotateY(-3deg) rotateX(2deg) translateY(-7px) scale(1.01);
+        box-shadow:
+            0 38px 95px rgba(0,0,0,.62),
+            0 0 60px rgba(145,115,255,.12);
+    }
+
+    .workspace-topbar {
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 15px;
+        border-bottom: 1px solid rgba(255,255,255,.08);
+        background: #0b0b0e;
+    }
+
+    .window-controls {
+        display: flex;
+        gap: 6px;
+    }
+
+    .window-controls span {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #55555d;
+    }
+
+    .workspace-status {
+        color: #66666f;
+        font-size: 10px;
+    }
+
+    .workspace-status span {
+        display: inline-block;
+        width: 5px;
+        height: 5px;
+        margin-right: 6px;
+        border-radius: 50%;
+        background: #77d69a;
+    }
+
+    .workspace-body {
+        display: grid;
+        grid-template-columns: 155px 1fr;
+        min-height: 410px;
+    }
+
+    .preview-sidebar {
+        display: flex;
+        flex-direction: column;
+        padding: 18px 13px;
+        border-right: 1px solid rgba(255,255,255,.07);
+        background: #0c0c10;
+    }
+
+    .preview-logo {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 30px;
+        font-size: 12px;
+    }
+
+    .preview-star {
+        color: #b9a7ff;
+    }
+
+    .preview-nav {
+        display: grid;
+        gap: 5px;
+    }
+
+    .preview-nav div {
+        padding: 9px 8px;
+        border-radius: 7px;
+        color: #73737d;
+        font-size: 9px;
+    }
+
+    .preview-nav div span {
+        margin-right: 7px;
+    }
+
+    .preview-nav .active {
+        color: #f7f7f8;
+        background: rgba(185,167,255,.1);
+    }
+
+    .preview-user {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: auto;
+        padding-top: 15px;
+        border-top: 1px solid rgba(255,255,255,.07);
+    }
+
+    .preview-avatar {
+        width: 25px;
+        height: 25px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: #b9a7ff;
+        color: #111;
+        font-size: 9px;
+        font-weight: 700;
+    }
+
+    .preview-user strong,
+    .preview-user small {
+        display: block;
+    }
+
+    .preview-user strong {
+        font-size: 8px;
+    }
+
+    .preview-user small {
+        margin-top: 2px;
+        color: #66666f;
+        font-size: 6px;
+    }
+
+    .preview-main {
+        padding: 24px;
+        background:
+            radial-gradient(circle at 80% 0%, rgba(120,90,255,.07), transparent 40%),
+            #101014;
+    }
+
+    .preview-heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 15px;
+        margin-bottom: 18px;
+    }
+
+    .preview-heading small {
+        color: #686871;
+        font-size: 7px;
+        letter-spacing: .12em;
+    }
+
+    .preview-heading h3 {
+        margin: 5px 0 0;
+        font-size: 15px;
+        letter-spacing: -.025em;
+    }
+
+    .paper-badge {
+        padding: 5px 8px;
+        border: 1px solid rgba(185,167,255,.2);
+        border-radius: 5px;
+        color: #b9a7ff;
+        font-size: 6px;
+    }
+
+    .preview-paper {
+        padding: 18px;
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 11px;
+        background: #151519;
+    }
+
+    .paper-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .paper-title-line {
+        color: #e5e5e9;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .paper-header > span {
+        color: #6e6e78;
+        font-size: 7px;
+    }
+
+    .paper-lines {
+        display: grid;
+        gap: 6px;
+        margin-top: 16px;
+    }
+
+    .paper-lines i {
+        display: block;
+        height: 4px;
+        border-radius: 99px;
+        background: rgba(255,255,255,.06);
+    }
+
+    .paper-lines i:nth-child(2) {
+        width: 86%;
+    }
+
+    .paper-lines i:nth-child(3) {
+        width: 93%;
+    }
+
+    .paper-lines i:nth-child(4) {
+        width: 72%;
+    }
+
+    .paper-lines i:nth-child(5) {
+        width: 81%;
+    }
+
+    .ai-summary-box {
+        margin-top: 22px;
+        padding: 14px;
+        border: 1px solid rgba(185,167,255,.14);
+        border-radius: 9px;
+        background: rgba(185,167,255,.045);
+    }
+
+    .summary-heading {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: #b9a7ff;
+        font-size: 8px;
+        letter-spacing: .08em;
+    }
+
+    .summary-icon {
+        font-size: 13px;
+    }
+
+    .ai-summary-box p {
+        margin: 8px 0 0;
+        color: #85858e;
+        font-size: 8px;
+        line-height: 1.65;
+    }
+
+    .preview-bottom-cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 9px;
+        margin-top: 10px;
+    }
+
+    .mini-card {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px;
+        border: 1px solid rgba(255,255,255,.07);
+        border-radius: 8px;
+        background: #131317;
+    }
+
+    .mini-icon {
+        color: #b9a7ff;
+        font-size: 12px;
+    }
+
+    .mini-card strong,
+    .mini-card small {
+        display: block;
+    }
+
+    .mini-card strong {
+        font-size: 7px;
+    }
+
+    .mini-card small {
+        margin-top: 2px;
+        color: #686871;
+        font-size: 6px;
+    }
+
+    /* FLOATING CARDS */
+
+    .floating-card {
+        position: absolute;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 12px 14px;
+        border: 1px solid rgba(255,255,255,.1);
+        border-radius: 10px;
+        background: rgba(19,19,23,.94);
+        backdrop-filter: blur(16px);
+        box-shadow: 0 20px 50px rgba(0,0,0,.4);
+    }
+
+    .floating-summary {
+        top: 65px;
+        right: -20px;
+    }
+
+    .floating-check {
+        bottom: 70px;
+        left: -22px;
+    }
+
+    .floating-card-icon {
+        width: 25px;
+        height: 25px;
+        display: grid;
+        place-items: center;
+        border-radius: 7px;
+        background: rgba(185,167,255,.1);
+        color: #b9a7ff;
+        font-size: 12px;
+    }
+
+    .floating-card strong,
+    .floating-card span {
+        display: block;
+    }
+
+    .floating-card strong {
+        font-size: 9px;
+    }
+
+    .floating-card span {
+        margin-top: 2px;
+        color: #707079;
+        font-size: 7px;
+    }
+
+    /* INTRO */
+
+    .intro-strip {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 25px 30px;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+        align-items: center;
+        border-top: 1px solid rgba(255,255,255,.08);
+        border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .intro-item strong,
+    .intro-item span {
+        display: block;
+    }
+
+    .intro-item strong {
+        font-size: 13px;
+    }
+
+    .intro-item span {
+        margin-top: 3px;
+        color: #696971;
+        font-size: 10px;
+    }
+
+    .intro-divider {
+        width: 1px;
+        height: 30px;
+        background: rgba(255,255,255,.1);
+        margin: 0 25px;
+    }
+
+    /* FEATURES */
+
+    .features-section {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 145px 30px;
+    }
+
+    .features-heading h2,
+    .how-heading,
+    .cta-content h2 {
+        margin: 0;
+        font-size: clamp(42px, 5vw, 66px);
+        line-height: 1;
+        letter-spacing: -.055em;
+    }
+
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-top: 55px;
+    }
+
+    .feature-card {
+        position: relative;
+        min-height: 300px;
+        padding: 25px;
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 14px;
+        background: #0e0e11;
+        transition: transform .25s ease, border-color .25s ease, background .25s ease;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-7px);
+        border-color: rgba(185,167,255,.25);
+        background: #111116;
+    }
+
+    .feature-card-number {
+        color: #55555d;
+        font-size: 10px;
+    }
+
+    .feature-icon {
+        margin-top: 50px;
+        color: #b9a7ff;
+        font-size: 25px;
+    }
+
+    .feature-card h3 {
+        margin: 25px 0 10px;
+        font-size: 18px;
+        letter-spacing: -.025em;
+    }
+
+    .feature-card p {
+        margin: 0;
+        color: #777780;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .feature-line {
+        position: absolute;
+        right: 25px;
+        bottom: 25px;
+        left: 25px;
+        height: 1px;
+        background: rgba(255,255,255,.07);
+    }
+
+    /* HOW */
+
+    .how-section {
+        border-top: 1px solid rgba(255,255,255,.07);
+        border-bottom: 1px solid rgba(255,255,255,.07);
+        background: #0a0a0d;
+    }
+
+    .how-content {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 140px 30px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 100px;
+    }
+
+    .how-content .hero-description {
+        font-size: 14px;
+    }
+
+    .steps-list {
+        display: grid;
+    }
+
+    .step-item {
+        display: grid;
+        grid-template-columns: 55px 1fr;
+        gap: 15px;
+        padding: 25px 0;
+        border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .step-number {
+        color: #b9a7ff;
+        font-size: 11px;
+        padding-top: 3px;
+    }
+
+    .step-item h3 {
+        margin: 0;
+        font-size: 18px;
+    }
+
+    .step-item p {
+        margin: 7px 0 0;
+        color: #72727b;
+        font-size: 12px;
+        line-height: 1.65;
+    }
+
+    /* CTA */
+
+    .cta-section {
+        padding: 150px 30px;
+        text-align: center;
+    }
+
+    .cta-content {
+        max-width: 850px;
+        margin: 0 auto;
+    }
+
+    .cta-content .hero-label {
+        justify-content: center;
+    }
+
+    .cta-content p {
+        margin: 25px auto 30px;
+        color: #777780;
+        font-size: 15px;
+    }
+
+    /* FOOTER */
+
+    .public-footer {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-top: 1px solid rgba(255,255,255,.08);
+    }
+
+    .footer-brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .footer-right {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        color: #686871;
+        font-size: 10px;
+    }
+
+    .footer-right a:hover {
+        color: #f7f7f8;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 950px) {
+        .hero-section {
+            grid-template-columns: 1fr;
+            padding-top: 65px;
+        }
+
+        .hero-visual {
+            min-height: 500px;
+        }
+
+        .feature-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .how-content {
+            grid-template-columns: 1fr;
+            gap: 60px;
+        }
+    }
+
+    @media (max-width: 700px) {
+        .public-header {
+            padding: 20px;
+        }
+
+        .public-nav-link,
+        .public-login-button {
+            display: none;
+        }
+
+        .hero-section {
+            padding: 55px 20px 75px;
+        }
+
+        .hero-buttons {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .hero-primary-button,
+        .hero-secondary-button {
+            width: 100%;
+        }
+
+        .workspace-window {
+            transform: none;
+        }
+
+        .workspace-body {
+            grid-template-columns: 1fr;
+        }
+
+        .preview-sidebar {
+            display: none;
+        }
+
+        .preview-bottom-cards {
+            grid-template-columns: 1fr;
+        }
+
+        .floating-summary {
+            right: -5px;
+            top: 25px;
+        }
+
+        .floating-check {
+            left: -5px;
+            bottom: 25px;
+        }
+
+        .intro-strip {
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+            padding: 25px 20px;
+        }
+
+        .intro-divider {
+            display: none;
+        }
+
+        .features-section,
+        .how-content {
+            padding: 90px 20px;
+        }
+
+        .feature-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .feature-card {
+            min-height: 260px;
+        }
+
+        .cta-section {
+            padding: 100px 20px;
+        }
+
+        .public-footer {
+            padding: 25px 20px;
+            align-items: flex-start;
+            gap: 20px;
+        }
+
+        .footer-right {
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+        }
+    }
+/* =====================================================
+   READLYAI — FINAL HOMEPAGE TYPOGRAPHY
+   Clear contrast + stronger typography
+   ===================================================== */
+
+/* ---------- GLOBAL ---------- */
+
+.public-page {
+    color: #f4f4f5;
+}
+
+.public-page h1,
+.public-page h2,
+.public-page h3,
+.public-page h4 {
+    color: #f4f4f5;
+    font-weight: 700;
+}
+
+/* ---------- HEADER ---------- */
+
+.public-page .public-logo,
+.public-page .readly-wordmark {
+    color: #f4f4f5;
+    font-weight: 750;
+}
+
+.public-page .public-nav-link,
+.public-page .public-login-button {
+    color: #85858f;
+    font-weight: 550;
+}
+
+.public-page .public-nav-link:hover,
+.public-page .public-login-button:hover {
+    color: #f4f4f5;
+}
+
+/* ---------- HERO ---------- */
+
+.public-page .hero-label {
+    color: #b9a7ff;
+    font-weight: 750;
+    letter-spacing: .17em;
+}
+
+.public-page .hero-content h1 {
+    color: #1b1b1c;
+    font-weight: 900;
+    letter-spacing: -.07em;
+    line-height: .94;
+    text-shadow: 0 1px 18px rgba(255,255,255,.04);
+}
+
+.public-page .hero-content h1 span {
+    color: #0b0b0b;
+    font-weight: 900;
+    letter-spacing: -.07em;
+    text-shadow: 0 0 25px rgba(185,167,255,.12);
+}
+
+.public-page .hero-content h1 span {
+    color: #b9a7ff;
+}
+
+.public-page .hero-description {
+    color: #91919b;
+    font-weight: 450;
+    line-height: 1.8;
+}
+
+.public-page .hero-note {
+    color: #65656e;
+    font-weight: 500;
+}
+
+.public-page .hero-note span {
+    color: #b9a7ff;
+}
+
+/* ---------- BUTTONS ---------- */
+
+.public-page .hero-primary-button {
+    color: #0a0a0c;
+    font-weight: 750;
+}
+
+.public-page .hero-secondary-button {
+    color: #dedee2;
+    font-weight: 650;
+}
+
+.public-page .public-nav-button {
+    color: #0a0a0c;
+    font-weight: 750;
+}
+
+/* ---------- WORKSPACE PREVIEW ---------- */
+
+.public-page .workspace-status {
+    color: #65656f;
+    font-weight: 500;
+}
+
+.public-page .preview-logo strong {
+    color: #dedee2;
+    font-weight: 700;
+}
+
+.public-page .preview-nav div {
+    color: #696971;
+    font-weight: 550;
+}
+
+.public-page .preview-nav .active {
+    color: #e9e9ec;
+    font-weight: 650;
+}
+
+.public-page .preview-user strong {
+    color: #dcdce1;
+    font-weight: 700;
+}
+
+.public-page .preview-user small {
+    color: #62626b;
+    font-weight: 500;
+}
+
+.public-page .preview-heading small {
+    color: #686871;
+    font-weight: 650;
+}
+
+.public-page .preview-heading h3 {
+    color: #eeeeef;
+    font-weight: 700;
+}
+
+.public-page .paper-badge {
+    color: #b9a7ff;
+    font-weight: 700;
+}
+
+.public-page .paper-title-line {
+    color: #dedee2;
+    font-weight: 650;
+}
+
+.public-page .paper-header > span {
+    color: #5f5f68;
+    font-weight: 600;
+}
+
+/* ---------- AI SUMMARY ---------- */
+
+.public-page .summary-heading {
+    color: #b9a7ff;
+    font-weight: 750;
+}
+
+.public-page .ai-summary-box p {
+    color: #777781;
+    font-weight: 450;
+}
+
+.public-page .mini-card strong {
+    color: #d8d8dd;
+    font-weight: 700;
+}
+
+.public-page .mini-card small {
+    color: #62626b;
+    font-weight: 500;
+}
+
+/* ---------- FLOATING CARDS ---------- */
+
+.public-page .floating-card strong {
+    color: #dedee2;
+    font-weight: 700;
+}
+
+.public-page .floating-card span {
+    color: #696971;
+    font-weight: 500;
+}
+
+/* ---------- INTRO STRIP ---------- */
+
+.public-page .intro-item strong {
+    color: #e4e4e7;
+    font-weight: 700;
+}
+
+.public-page .intro-item span {
+    color: #686871;
+    font-weight: 500;
+}
+
+/* ---------- FEATURES ---------- */
+
+.public-page .features-heading h2,
+.public-page .how-heading,
+.public-page .cta-content h2 {
+    color: #f4f4f5;
+    font-weight: 750;
+}
+
+.public-page .features-heading h2 span,
+.public-page .how-heading span,
+.public-page .cta-content h2 span {
+    color: #b9a7ff;
+}
+
+.public-page .feature-card-number {
+    color: #55555e;
+    font-weight: 650;
+}
+
+.public-page .feature-icon {
+    color: #b9a7ff;
+}
+
+.public-page .feature-card h3 {
+    color: #e8e8eb;
+    font-weight: 700;
+}
+
+.public-page .feature-card p {
+    color: #777781;
+    font-weight: 450;
+    line-height: 1.75;
+}
+
+/* ---------- HOW IT WORKS ---------- */
+
+.public-page .how-content > div > .hero-description {
+    color: #7f7f88;
+}
+
+.public-page .step-number {
+    color: #b9a7ff;
+    font-weight: 700;
+}
+
+.public-page .step-item h3 {
+    color: #e8e8eb;
+    font-weight: 700;
+}
+
+.public-page .step-item p {
+    color: #777781;
+    font-weight: 450;
+    line-height: 1.7;
+}
+
+/* ---------- CTA ---------- */
+
+.public-page .cta-content .hero-label {
+    color: #b9a7ff;
+}
+
+.public-page .cta-content p {
+    color: #85858e;
+    font-weight: 500;
+}
+
+/* ---------- FOOTER ---------- */
+
+.public-page .footer-brand {
+    color: #dedee2;
+    font-weight: 700;
+}
+
+.public-page .footer-right {
+    color: #5f5f68;
+    font-weight: 500;
+}
+
+.public-page .footer-right a {
+    color: #777781;
+    font-weight: 600;
+}
+
+.public-page .footer-right a:hover {
+    color: #dedee2;
+}
+/* =====================================================
+   READLYAI HOMEPAGE — FINAL TEXT VISIBILITY FIX
+   ONLY affects the requested homepage elements
+   ===================================================== */
+
+/* Header logo */
+.public-page .public-logo,
+.public-page .readly-wordmark {
+    color: #08080a !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    font-weight: 900 !important;
+}
+
+/* Get Started */
+.public-page .public-nav-button {
+    background: #08080a !important;
+    color: #ffffff !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    font-weight: 800 !important;
+}
+
+/* Main hero heading */
+.public-page .hero-content h1 {
+    color: #b8b8c1 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    font-weight: 900 !important;
+}
+
+.public-page .hero-content h1 span {
+    color: #b9a7ff !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    font-weight: 900 !important;
+}
+
+/* Explore workspace */
+.public-page .hero-secondary-button {
+    color: #e4e4e7 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    -webkit-text-fill-color: #e4e4e7 !important;
+    font-weight: 700 !important;
+}
+
+/* Upload / Understand / Engage / Check */
+.public-page .intro-item strong {
+    color: #e4e4e7 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    -webkit-text-fill-color: #e4e4e7 !important;
+    font-weight: 800 !important;
+}
+
+.public-page .intro-item span {
+    color: #888891 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    -webkit-text-fill-color: #888891 !important;
+    font-weight: 500 !important;
+}
+
+</style>
 
 </head>
 
-
 <body class="public-page">
-
 
 <header class="public-header">
 
-    <a
-        href="index.html"
-        class="public-logo"
-    >
+<a class="public-logo" href="/">
+    <span class="readly-logo" aria-hidden="true">
+        <span class="readly-star">✦</span>
+        <span class="readly-book">◡</span>
+    </span>
+    <span class="readly-wordmark">ReadlyAI</span>
+</a>
 
-        <span class="public-logo-mark">
-            AI
-        </span>
+<nav class="public-nav">
 
-        <span>
-            AI Reading
-        </span>
-
+    <a class="public-nav-link" href="#features">
+        Features
     </a>
 
+    <a class="public-nav-link" href="#how">
+        How it works
+    </a>
 
-    <nav class="public-nav">
+    <a class="public-login-button" href="/login.html">
+        Login
+    </a>
 
-        <a href="login.html">
-            Login
-        </a>
+    <a class="public-nav-button" href="/register.html">
+        Get Started
+    </a>
 
-        <a
-            href="register.html"
-            class="public-nav-button"
-        >
-            Get Started
-        </a>
-
-    </nav>
+</nav>
 
 </header>
 
-
-
 <main>
 
+<section class="hero-section">
 
-    <section class="hero-section">
+    <div class="hero-content">
 
-        <div class="hero-content">
+        <div class="hero-label">
+            <span class="hero-label-dot"></span>
+            AI-ASSISTED ACADEMIC READING
+        </div>
 
-            <span class="hero-label">
-                AI-ASSISTED ACADEMIC READING
-            </span>
+        <h1>
+            Read research.
+            <br>
+            <span>Understand it.</span>
+        </h1>
 
+        <p class="hero-description">
+            ReadlyAI helps students work through academic research
+            papers with AI-assisted summaries, guided reading and
+            knowledge checks — while keeping the focus on understanding
+            the research.
+        </p>
 
-            <h1>
-                Understand research.
-                <br>
-                <span>Read smarter.</span>
-            </h1>
+        <div class="hero-buttons">
 
+            <a class="hero-primary-button" href="/register.html">
+                Start Reading
+                <span class="button-arrow">→</span>
+            </a>
 
-            <p>
-                A structured academic reading workspace
-                that helps students understand research papers
-                through summaries, guided reading and knowledge checks.
-            </p>
-
-
-            <div class="hero-buttons">
-
-                <a
-                    href="register.html"
-                    class="hero-primary-button"
-                >
-                    Create Free Account
-                </a>
-
-
-                <a
-                    href="login.html"
-                    class="hero-secondary-button"
-                >
-                    Sign In
-                </a>
-
-            </div>
+            <a class="hero-secondary-button" href="#features">
+                Explore the workspace
+            </a>
 
         </div>
 
+        <p class="hero-note">
+            <span>✦</span>
+            Designed to support reading — not replace it.
+        </p>
 
-        <div class="hero-visual">
+    </div>
 
-            <div class="hero-card">
 
-                <div class="hero-card-top">
+    <div class="hero-visual">
 
-                    <span>
-                        READING WORKSPACE
-                    </span>
+        <div class="glow-orb"></div>
 
-                    <span class="online-dot">
-                        ●
-                    </span>
+        <div class="workspace-window">
 
+            <div class="workspace-topbar">
+
+                <div class="window-controls">
+                    <span></span>
+                    <span></span>
+                    <span></span>
                 </div>
 
+                <div class="workspace-status">
+                    <span></span>
+                    ReadlyAI Workspace
+                </div>
 
-                <div class="paper-preview">
-
-                    <div class="paper-line large"></div>
-
-                    <div class="paper-line"></div>
-
-                    <div class="paper-line"></div>
-
-                    <div class="paper-line short"></div>
+            </div>
 
 
-                    <div class="paper-highlight">
+            <div class="workspace-body">
 
-                        <span>
-                            AI SUMMARY
+                <aside class="preview-sidebar">
+
+                    <div class="preview-logo">
+                        <span class="preview-star">✦</span>
+                        <strong>ReadlyAI</strong>
+                    </div>
+
+                    <nav class="preview-nav">
+
+                        <div class="active">
+                            <span>⌂</span>
+                            Dashboard
+                        </div>
+
+                        <div>
+                            <span>＋</span>
+                            Upload paper
+                        </div>
+
+                        <div>
+                            <span>↺</span>
+                            Reading history
+                        </div>
+
+                        <div>
+                            <span>◈</span>
+                            Guided reading
+                        </div>
+
+                    </nav>
+
+
+                    <div class="preview-user">
+
+                        <div class="preview-avatar">
+                            A
+                        </div>
+
+                        <div>
+                            <strong>Student</strong>
+                            <small>Academic workspace</small>
+                        </div>
+
+                    </div>
+
+                </aside>
+
+
+                <div class="preview-main">
+
+                    <div class="preview-heading">
+
+                        <div>
+                            <small>CURRENT READING</small>
+
+                            <h3>
+                                Academic Research Paper
+                            </h3>
+                        </div>
+
+                        <span class="paper-badge">
+                            RESEARCH PAPER
                         </span>
-
-                        <p>
-                            Key research ideas,
-                            methodology and findings
-                            identified for easier reading.
-                        </p>
 
                     </div>
 
 
-                    <div class="paper-line"></div>
+                    <div class="preview-paper">
 
-                    <div class="paper-line short"></div>
+                        <div class="paper-header">
+
+                            <div class="paper-title-line">
+                                The Impact of Technology on Student Learning
+                            </div>
+
+                            <span>PDF</span>
+
+                        </div>
+
+
+                        <div class="paper-lines">
+                            <i></i>
+                            <i></i>
+                            <i></i>
+                            <i></i>
+                            <i></i>
+                        </div>
+
+
+                        <div class="ai-summary-box">
+
+                            <div class="summary-heading">
+                                <span class="summary-icon">✦</span>
+                                <strong>AI SUMMARY</strong>
+                            </div>
+
+                            <p>
+                                Key research ideas, methodology and
+                                findings organised for easier reading.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="preview-bottom-cards">
+
+                        <div class="mini-card">
+                            <span class="mini-icon">◎</span>
+
+                            <div>
+                                <strong>Methodology</strong>
+                                <small>Guided reading</small>
+                            </div>
+                        </div>
+
+                        <div class="mini-card">
+                            <span class="mini-icon">✓</span>
+
+                            <div>
+                                <strong>Knowledge Check</strong>
+                                <small>Test understanding</small>
+                            </div>
+                        </div>
+
+                        <div class="mini-card">
+                            <span class="mini-icon">✦</span>
+
+                            <div>
+                                <strong>AI Summary</strong>
+                                <small>Ready to explore</small>
+                            </div>
+                        </div>
+
+                    </div>
 
                 </div>
 
@@ -163,106 +1529,321 @@
 
         </div>
 
-    </section>
+
+        <div class="floating-card floating-summary">
+
+            <div class="floating-card-icon">
+                ✦
+            </div>
+
+            <div>
+                <strong>AI Summary</strong>
+                <span>Key ideas identified</span>
+            </div>
+
+        </div>
 
 
+        <div class="floating-card floating-check">
 
-    <section class="features-section">
+            <div class="floating-card-icon">
+                ✓
+            </div>
 
-        <div class="features-heading">
+            <div>
+                <strong>Knowledge Check</strong>
+                <span>Understanding reinforced</span>
+            </div>
 
-            <span class="hero-label">
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="intro-strip">
+
+    <div class="intro-item">
+        <strong>Upload</strong>
+        <span>Add your research paper</span>
+    </div>
+
+    <div class="intro-divider"></div>
+
+    <div class="intro-item">
+        <strong>Understand</strong>
+        <span>Get the important ideas</span>
+    </div>
+
+    <div class="intro-divider"></div>
+
+    <div class="intro-item">
+        <strong>Engage</strong>
+        <span>Explore the research</span>
+    </div>
+
+    <div class="intro-divider"></div>
+
+    <div class="intro-item">
+        <strong>Check</strong>
+        <span>Test what you learned</span>
+    </div>
+
+</section>
+
+
+<section class="features-section" id="features">
+
+    <div class="features-heading">
+
+        <div class="hero-label">
+            <span class="hero-label-dot"></span>
+            THE WORKSPACE
+        </div>
+
+        <h2>
+            Everything you need
+            <br>
+            <span>to read with purpose.</span>
+        </h2>
+
+    </div>
+
+
+    <div class="feature-grid">
+
+        <article class="feature-card">
+
+            <span class="feature-card-number">01</span>
+
+            <div class="feature-icon">↑</div>
+
+            <h3>Upload your paper</h3>
+
+            <p>
+                Bring your academic PDF into one focused
+                reading workspace.
+            </p>
+
+            <div class="feature-line"></div>
+
+        </article>
+
+
+        <article class="feature-card">
+
+            <span class="feature-card-number">02</span>
+
+            <div class="feature-icon">✦</div>
+
+            <h3>Understand the research</h3>
+
+            <p>
+                Use AI-assisted summaries to identify important
+                ideas, findings and research context.
+            </p>
+
+            <div class="feature-line"></div>
+
+        </article>
+
+
+        <article class="feature-card">
+
+            <span class="feature-card-number">03</span>
+
+            <div class="feature-icon">◈</div>
+
+            <h3>Read beyond the summary</h3>
+
+            <p>
+                Guided reading focuses attention on methodology,
+                discussion and limitations.
+            </p>
+
+            <div class="feature-line"></div>
+
+        </article>
+
+
+        <article class="feature-card">
+
+            <span class="feature-card-number">04</span>
+
+            <div class="feature-icon">✓</div>
+
+            <h3>Check your understanding</h3>
+
+            <p>
+                Knowledge checks help reinforce what you actually
+                understood from the paper.
+            </p>
+
+            <div class="feature-line"></div>
+
+        </article>
+
+    </div>
+
+</section>
+
+
+<section class="how-section" id="how">
+
+    <div class="how-content">
+
+        <div>
+
+            <div class="hero-label">
+                <span class="hero-label-dot"></span>
                 HOW IT WORKS
-            </span>
+            </div>
 
-            <h2>
-                One workspace for your
-                academic reading.
+            <h2 class="how-heading">
+                From a research paper
+                <br>
+                <span>to real understanding.</span>
             </h2>
 
-        </div>
-
-
-        <div class="feature-grid">
-
-
-            <div class="feature-card">
-
-                <div class="feature-number">
-                    01
-                </div>
-
-                <h3>
-                    Upload
-                </h3>
-
-                <p>
-                    Upload your academic PDF and
-                    extract the research content
-                    automatically.
-                </p>
-
-            </div>
-
-
-            <div class="feature-card">
-
-                <div class="feature-number">
-                    02
-                </div>
-
-                <h3>
-                    Understand
-                </h3>
-
-                <p>
-                    Generate a structured academic
-                    summary and identify important
-                    research sections.
-                </p>
-
-            </div>
-
-
-            <div class="feature-card">
-
-                <div class="feature-number">
-                    03
-                </div>
-
-                <h3>
-                    Check
-                </h3>
-
-                <p>
-                    Use guided reading questions and
-                    a knowledge quiz to reinforce
-                    your understanding.
-                </p>
-
-            </div>
+            <p class="hero-description">
+                ReadlyAI gives you structure around the parts of
+                academic papers that can be difficult to work through
+                alone.
+            </p>
 
         </div>
 
-    </section>
+
+        <div class="steps-list">
+
+            <div class="step-item">
+
+                <span class="step-number">01</span>
+
+                <div>
+                    <h3>Upload</h3>
+                    <p>
+                        Upload the research paper you need to study.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="step-item">
+
+                <span class="step-number">02</span>
+
+                <div>
+                    <h3>Summarise</h3>
+                    <p>
+                        Quickly identify the central ideas and
+                        important findings.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="step-item">
+
+                <span class="step-number">03</span>
+
+                <div>
+                    <h3>Explore</h3>
+                    <p>
+                        Work through methodology, discussion and
+                        limitations with guided reading.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="step-item">
+
+                <span class="step-number">04</span>
+
+                <div>
+                    <h3>Check</h3>
+                    <p>
+                        Complete knowledge checks to reinforce
+                        your understanding.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="cta-section">
+
+    <div class="cta-content">
+
+        <div class="hero-label">
+            <span class="hero-label-dot"></span>
+            START READING
+        </div>
+
+        <h2>
+            Don't just read
+            <br>
+            <span>the summary.</span>
+        </h2>
+
+        <p>
+            Use ReadlyAI to understand the research behind it.
+        </p>
+
+        <a class="hero-primary-button" href="/register.html">
+            Create your workspace
+            <span class="button-arrow">→</span>
+        </a>
+
+    </div>
+
+</section>
 
 </main>
 
-
-
 <footer class="public-footer">
 
-    <span>
-        AI-Assisted Academic Reading Tool
+<div class="footer-brand">
+
+    <span class="readly-logo" aria-hidden="true">
+        <span class="readly-star">✦</span>
+        <span class="readly-book">◡</span>
     </span>
 
-    <span>
-        Academic Project
+    <span class="readly-wordmark">
+        ReadlyAI
     </span>
+
+</div>
+
+
+<div class="footer-right">
+
+    <span>
+        AI-assisted academic reading
+    </span>
+
+    <a href="/login.html">
+        Login
+    </a>
+
+    <a href="/register.html">
+        Get Started
+    </a>
+
+</div>
 
 </footer>
 
-
-</body>
-
-</html>
+</body> </html>

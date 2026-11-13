@@ -1,61 +1,28 @@
-const API_URL = "";
+const API_URL = "http://127.0.0.1:5000";
 
-// ============================================================
-// GLOBAL VARIABLES
-// ============================================================
-
+let loggedInUser = null;
 let currentPaperId = null;
 let currentSessionId = null;
-let currentQuiz = [];
+let guidedReadingData = null;
+
+let guidedState = {
+    methodology: false,
+    discussion: false,
+    limitations: false
+};
+
+let currentQuiz = null;
 
 
 // ============================================================
-// API HELPER
+// DOM ELEMENTS
 // ============================================================
 
-async function apiRequest(endpoint, options = {}) {
+const sidebarUsername =
+    document.getElementById("sidebarUsername");
 
-    const response = await fetch(
-        `${API_URL}${endpoint}`,
-        {
-            ...options,
-
-            credentials: "include",
-
-            headers: {
-                ...(options.body instanceof FormData
-                    ? {}
-                    : {
-                        "Content-Type": "application/json"
-                    }),
-
-                ...(options.headers || {})
-            }
-        }
-    );
-
-    let data = {};
-
-    try {
-        data = await response.json();
-    } catch {
-        data = {};
-    }
-
-    if (!response.ok) {
-        throw new Error(
-            data.error ||
-            `Request failed (${response.status})`
-        );
-    }
-
-    return data;
-}
-
-
-// ============================================================
-// GET HTML ELEMENTS
-// ============================================================
+const sidebarAvatar =
+    document.getElementById("sidebarAvatar");
 
 const dashboardSection =
     document.getElementById("dashboardSection");
@@ -69,20 +36,17 @@ const readingSection =
 const historySection =
     document.getElementById("historySection");
 
-const pageTitle =
-    document.getElementById("pageTitle");
+const guidedSection =
+    document.getElementById("guidedSection");
 
-const loggedInUser =
-    document.getElementById("loggedInUser");
+const quizSection =
+    document.getElementById("quizSection");
 
-const sidebarUsername =
-    document.getElementById("sidebarUsername");
+const questionSection =
+    document.getElementById("questionSection");
 
-const sidebarAvatar =
-    document.getElementById("sidebarAvatar");
-
-const logoutButton =
-    document.getElementById("logoutButton");
+const completionSection =
+    document.getElementById("completionSection");
 
 const startReadingButton =
     document.getElementById("startReadingButton");
@@ -117,14 +81,17 @@ const summaryButton =
 const summaryOutput =
     document.getElementById("summaryOutput");
 
-const guidedSection =
-    document.getElementById("guidedSection");
+const paperQuestion =
+    document.getElementById("paperQuestion");
+
+const askQuestionButton =
+    document.getElementById("askQuestionButton");
+
+const questionResult =
+    document.getElementById("questionResult");
 
 const guidedContent =
     document.getElementById("guidedContent");
-
-const quizSection =
-    document.getElementById("quizSection");
 
 const quizContainer =
     document.getElementById("quizContainer");
@@ -135,37 +102,98 @@ const submitQuizButton =
 const quizResult =
     document.getElementById("quizResult");
 
-const completionSection =
-    document.getElementById("completionSection");
-
 const finishReadingButton =
     document.getElementById("finishReadingButton");
 
 const historyOutput =
     document.getElementById("historyOutput");
 
-const dashboardRecent =
-    document.getElementById("dashboardRecent");
+const logoutButton =
+    document.getElementById("logoutButton");
 
 
 // ============================================================
-// HTML ESCAPING
+// API HELPER
 // ============================================================
 
-function escapeHtml(value) {
+async function apiRequest(endpoint, options = {}) {
 
-    const div =
-        document.createElement("div");
+    const requestOptions = {
+        credentials: "include",
+        ...options
+    };
 
-    div.textContent =
-        value ?? "";
+    if (
+        requestOptions.body &&
+        typeof requestOptions.body !== "string" &&
+        !(requestOptions.body instanceof FormData)
+    ) {
+        requestOptions.headers = {
+            "Content-Type": "application/json",
+            ...(requestOptions.headers || {})
+        };
 
-    return div.innerHTML;
+        requestOptions.body =
+            JSON.stringify(requestOptions.body);
+    }
+
+    const response =
+        await fetch(
+            API_URL + endpoint,
+            requestOptions
+        );
+
+    let data = {};
+
+    try {
+        data = await response.json();
+    } catch (error) {
+        data = {};
+    }
+
+    if (!response.ok) {
+        throw new Error(
+            data.error ||
+            data.message ||
+            "Something went wrong. Please try again."
+        );
+    }
+
+    return data;
 }
 
 
 // ============================================================
-// PAGE SECTION CONTROL
+// CURRENT PAPER HELPER
+// ============================================================
+
+function getCurrentPaperId() {
+
+    if (
+        currentPaperId !== null &&
+        currentPaperId !== undefined &&
+        String(currentPaperId).trim() !== ""
+    ) {
+        return currentPaperId;
+    }
+
+    if (
+        paperId &&
+        paperId.textContent &&
+        paperId.textContent.trim() !== ""
+    ) {
+        currentPaperId =
+            paperId.textContent.trim();
+
+        return currentPaperId;
+    }
+
+    return null;
+}
+
+
+// ============================================================
+// SECTION / NAVIGATION HELPERS
 // ============================================================
 
 function hideAllSections() {
@@ -177,7 +205,7 @@ function hideAllSections() {
         historySection
     ];
 
-    sections.forEach(section => {
+    sections.forEach((section) => {
 
         if (section) {
             section.classList.add("hidden");
@@ -187,7 +215,7 @@ function hideAllSections() {
 }
 
 
-function showSection(section) {
+function showOnlySection(section) {
 
     hideAllSections();
 
@@ -197,90 +225,30 @@ function showSection(section) {
 }
 
 
-// ============================================================
-// NAVIGATION ACTIVE STATE
-// ============================================================
+function updatePageTitle(title) {
 
-function updateActiveNav(sectionId) {
+    const pageTitle =
+        document.getElementById("pageTitle");
 
-    const buttons =
-        document.querySelectorAll(".nav-button");
-
-    buttons.forEach(button => {
-
-        if (
-            button.dataset.section ===
-            sectionId
-        ) {
-
-            button.classList.add("active");
-
-        } else {
-
-            button.classList.remove("active");
-
-        }
-
-    });
+    if (pageTitle) {
+        pageTitle.textContent = title;
+    }
 }
 
 
-// ============================================================
-// LOAD CURRENT USER
-// ============================================================
+function setActiveNavigation(sectionName) {
 
-async function loadUser() {
+    const navButtons =
+        document.querySelectorAll(".nav-button");
 
-    try {
+    navButtons.forEach((button) => {
 
-        const data =
-            await apiRequest("/me");
-
-        if (
-            !data.user ||
-            !data.user.username
-        ) {
-
-            throw new Error(
-                "User information was not returned."
-            );
-        }
-
-        const username =
-            data.user.username;
-
-        if (loggedInUser) {
-            loggedInUser.textContent =
-                username;
-        }
-
-        if (sidebarUsername) {
-            sidebarUsername.textContent =
-                username;
-        }
-
-        if (sidebarAvatar) {
-
-            sidebarAvatar.textContent =
-                username
-                    .charAt(0)
-                    .toUpperCase();
-        }
-
-        return true;
-
-    } catch (error) {
-
-        console.error(
-            "Authentication error:",
-            error
+        button.classList.toggle(
+            "active",
+            button.dataset.section === sectionName
         );
 
-        window.location.href =
-            "login.html";
-
-        return false;
-    }
+    });
 }
 
 
@@ -290,18 +258,32 @@ async function loadUser() {
 
 function showDashboard() {
 
-    showSection(
+    showOnlySection(
         dashboardSection
     );
 
-    updateActiveNav(
+    updatePageTitle(
+        "Dashboard"
+    );
+
+    setActiveNavigation(
         "dashboardSection"
     );
 
-    if (pageTitle) {
+    if (guidedSection) {
+        guidedSection.classList.add("hidden");
+    }
 
-        pageTitle.textContent =
-            "Dashboard";
+    if (questionSection) {
+        questionSection.classList.add("hidden");
+    }
+
+    if (quizSection) {
+        quizSection.classList.add("hidden");
+    }
+
+    if (completionSection) {
+        completionSection.classList.add("hidden");
     }
 
     loadDashboardHistory();
@@ -310,204 +292,120 @@ function showDashboard() {
 
 async function loadDashboardHistory() {
 
-    if (!dashboardRecent) {
-        return;
-    }
-
-    dashboardRecent.innerHTML =
-        "<p>Loading...</p>";
-
     try {
 
-        const data =
-            await apiRequest("/history");
+        const data = await apiRequest("/history");
 
-        const history =
-            data.history || [];
-
-        if (history.length === 0) {
-
-            dashboardRecent.innerHTML =
-                `
-                    <div class="empty-state">
-                        No reading activity yet.
-                    </div>
-                `;
-
+        if (!data) {
             return;
         }
 
-        const recent =
-            history.slice(0, 3);
+        const papers =
+            data.history ||
+            data.papers ||
+            data ||
+            [];
 
-        dashboardRecent.innerHTML =
-            recent.map(item => {
+        if (!Array.isArray(papers)) {
+            return;
+        }
 
-                const score =
-                    item.score !== null &&
-                    item.score !== undefined
+        const recentPaper = papers[0];
 
-                        ? `${item.score}/${item.total_questions}`
+        const recentTitle =
+            document.getElementById("recentPaperTitle");
 
-                        : "Not completed";
+        const recentMeta =
+            document.getElementById("recentPaperMeta");
 
-                return `
-                    <div class="history-item">
+        if (recentPaper && recentTitle) {
 
-                        <h3>
-                            ${escapeHtml(item.filename)}
-                        </h3>
+            recentTitle.textContent =
+                recentPaper.filename ||
+                recentPaper.title ||
+                "No recent paper";
+        }
 
-                        <p>
-                            Quiz Score:
-                            <strong>
-                                ${escapeHtml(score)}
-                            </strong>
-                        </p>
+        if (recentPaper && recentMeta) {
 
-                    </div>
-                `;
+            const date =
+                recentPaper.started_at ||
+                recentPaper.created_at ||
+                recentPaper.uploaded_at ||
+                "Recently opened";
 
-            }).join("");
+            const score =
+                Number(recentPaper.score);
+
+            const total =
+                Number(recentPaper.total_questions);
+
+            if (
+                recentPaper.score !== null &&
+                recentPaper.score !== undefined &&
+                total > 0
+            ) {
+
+                const percentage =
+                    Math.round((score / total) * 100);
+
+                recentMeta.textContent =
+                    `${date} · Quiz: ${score}/${total} (${percentage}%)`;
+
+            } else {
+
+                recentMeta.textContent =
+                    `${date} · Quiz not completed`;
+            }
+        }
 
     } catch (error) {
 
-        console.error(
-            "Dashboard history error:",
-            error
+        console.log(
+            "Dashboard history:",
+            error.message
         );
-
-        dashboardRecent.innerHTML =
-            `
-                <div class="error-state">
-                    Could not load reading history.
-                </div>
-            `;
     }
 }
 
 
+
+
 // ============================================================
-// UPLOAD PAGE
+// UPLOAD
 // ============================================================
 
 function showUpload() {
 
-    showSection(
+    showOnlySection(
         uploadSection
     );
 
-    updateActiveNav(
+    updatePageTitle(
+        "Upload Paper"
+    );
+
+    setActiveNavigation(
         "uploadSection"
     );
 
-    if (pageTitle) {
+    if (guidedSection) {
+        guidedSection.classList.add("hidden");
+    }
 
-        pageTitle.textContent =
-            "Upload Paper";
+    if (questionSection) {
+        questionSection.classList.add("hidden");
+    }
+
+    if (quizSection) {
+        quizSection.classList.add("hidden");
+    }
+
+    if (completionSection) {
+        completionSection.classList.add("hidden");
     }
 }
 
-
-// ============================================================
-// HISTORY PAGE
-// ============================================================
-
-async function showHistory() {
-
-    showSection(
-        historySection
-    );
-
-    updateActiveNav(
-        "historySection"
-    );
-
-    if (pageTitle) {
-
-        pageTitle.textContent =
-            "Reading History";
-    }
-
-    await loadHistory();
-}
-
-
-// ============================================================
-// SIDEBAR NAVIGATION
-// ============================================================
-
-document
-    .querySelectorAll(".nav-button")
-    .forEach(button => {
-
-        button.addEventListener(
-            "click",
-            async () => {
-
-                const section =
-                    button.dataset.section;
-
-                if (
-                    section ===
-                    "dashboardSection"
-                ) {
-
-                    showDashboard();
-
-                } else if (
-                    section ===
-                    "uploadSection"
-                ) {
-
-                    showUpload();
-
-                } else if (
-                    section ===
-                    "historySection"
-                ) {
-
-                    await showHistory();
-                }
-            }
-        );
-
-    });
-
-
-// ============================================================
-// DASHBOARD BUTTONS
-// ============================================================
-
-if (startReadingButton) {
-
-    startReadingButton.addEventListener(
-        "click",
-        () => {
-
-            showUpload();
-
-        }
-    );
-}
-
-
-if (dashboardHistoryButton) {
-
-    dashboardHistoryButton.addEventListener(
-        "click",
-        () => {
-
-            showHistory();
-
-        }
-    );
-}
-
-
-// ============================================================
-// FILE SELECTION
-// ============================================================
 
 if (pdfFile) {
 
@@ -515,581 +413,1159 @@ if (pdfFile) {
         "change",
         () => {
 
-            if (
-                !pdfFile.files ||
-                pdfFile.files.length === 0
-            ) {
+            const file =
+                pdfFile.files[0];
+
+            if (!file) {
 
                 if (selectedFile) {
-
                     selectedFile.textContent =
-                        "No file selected.";
+                        "No file selected";
                 }
 
                 return;
             }
-
-            const file =
-                pdfFile.files[0];
 
             if (selectedFile) {
-
                 selectedFile.textContent =
-                    `Selected: ${file.name}`;
-            }
-        }
-    );
-}
-
-
-// ============================================================
-// UPLOAD PAPER
-// ============================================================
-
-if (uploadButton) {
-
-    uploadButton.addEventListener(
-        "click",
-        async () => {
-
-            if (
-                !pdfFile ||
-                !pdfFile.files ||
-                pdfFile.files.length === 0
-            ) {
-
-                if (uploadStatus) {
-
-                    uploadStatus.textContent =
-                        "Please select a PDF or TXT file first.";
-                }
-
-                return;
-            }
-
-            const file =
-                pdfFile.files[0];
-
-            const extension =
-                file.name
-                    .split(".")
-                    .pop()
-                    .toLowerCase();
-
-            if (
-                extension !== "pdf" &&
-                extension !== "txt"
-            ) {
-
-                if (uploadStatus) {
-
-                    uploadStatus.textContent =
-                        "Only PDF and TXT files are supported.";
-                }
-
-                return;
+                    file.name;
             }
 
             if (uploadStatus) {
-
-                uploadStatus.textContent =
-                    "Uploading file...";
+                uploadStatus.textContent = "";
+                uploadStatus.className = "";
             }
 
-            uploadButton.disabled =
-                true;
-
-            const formData =
-                new FormData();
-
-            formData.append(
-                "file",
-                file
-            );
-
-            try {
-
-                const data =
-                    await apiRequest(
-                        "/upload",
-                        {
-                            method: "POST",
-                            body: formData
-                        }
-                    );
-
-                currentPaperId =
-                    data.paper_id;
-
-                if (paperId) {
-
-                    paperId.textContent =
-                        currentPaperId;
-                }
-
-                if (paperFilename) {
-
-                    paperFilename.textContent =
-                        data.filename;
-                }
-
-                if (uploadStatus) {
-
-                    uploadStatus.textContent =
-                        "Upload successful. Starting reading session...";
-                }
-
-                await startReadingSession();
-
-            } catch (error) {
-
-                console.error(
-                    "Upload error:",
-                    error
-                );
-
-                if (uploadStatus) {
-
-                    uploadStatus.textContent =
-                        `Error: ${error.message}`;
-                }
-
-            } finally {
-
-                uploadButton.disabled =
-                    false;
-            }
         }
     );
 }
 
 
-// ============================================================
-// START READING SESSION
-// ============================================================
+async function uploadPaper() {
 
-async function startReadingSession() {
+    if (
+        !pdfFile ||
+        !pdfFile.files.length
+    ) {
 
-    if (!currentPaperId) {
+        if (uploadStatus) {
+
+            uploadStatus.textContent =
+                "Please select a PDF file first.";
+
+            uploadStatus.className =
+                "error-message";
+        }
+
         return;
+    }
+
+    const file =
+        pdfFile.files[0];
+
+    if (
+        !file.name
+            .toLowerCase()
+            .endsWith(".pdf")
+    ) {
+
+        if (uploadStatus) {
+
+            uploadStatus.textContent =
+                "Only PDF files are allowed.";
+
+            uploadStatus.className =
+                "error-message";
+        }
+
+        return;
+    }
+
+    const formData =
+        new FormData();
+
+    formData.append(
+        "file",
+        file
+    );
+
+    if (uploadStatus) {
+
+        uploadStatus.textContent =
+            "Uploading and processing your paper...";
+
+        uploadStatus.className = "";
+    }
+
+    if (uploadButton) {
+
+        uploadButton.disabled =
+            true;
+
+        uploadButton.textContent =
+            "Processing...";
     }
 
     try {
 
         const data =
             await apiRequest(
-                `/session/start/${currentPaperId}`,
+                "/upload",
                 {
-                    method: "POST"
+                    method: "POST",
+                    body: formData
                 }
             );
 
-        currentSessionId =
-            data.session_id;
+        currentPaperId =
+            data.paper_id ||
+            data.id ||
+            (
+                data.paper &&
+                data.paper.id
+            );
 
-        if (sessionId) {
-
-            sessionId.textContent =
-                currentSessionId;
+        if (
+            paperId &&
+            currentPaperId
+        ) {
+            paperId.textContent =
+                currentPaperId;
         }
 
-        showReading();
+        if (uploadStatus) {
+
+            uploadStatus.textContent =
+                data.message ||
+                "Paper uploaded successfully.";
+
+            uploadStatus.className =
+                "success-message";
+        }
+
+        if (
+            data.filename &&
+            paperFilename
+        ) {
+            paperFilename.textContent =
+                data.filename;
+        }
+
+        if (currentPaperId) {
+
+            await startReadingSession(
+                currentPaperId
+            );
+
+        }
 
     } catch (error) {
 
         console.error(
-            "Reading session error:",
+            "Upload error:",
             error
         );
 
         if (uploadStatus) {
 
             uploadStatus.textContent =
-                `Error: ${error.message}`;
+                error.message;
+
+            uploadStatus.className =
+                "error-message";
+        }
+
+    } finally {
+
+        if (uploadButton) {
+
+            uploadButton.disabled =
+                false;
+
+            uploadButton.textContent =
+                "Upload & Start Reading";
         }
     }
 }
 
 
 // ============================================================
-// SHOW READING WORKSPACE
+// READING SESSION
 // ============================================================
+
+async function startReadingSession(id) {
+
+    try {
+
+        const data =
+            await apiRequest(
+                "/session/start/" + id,
+                {
+                    method: "POST"
+                }
+            );
+
+        currentPaperId =
+            id;
+
+        currentSessionId =
+            data.session_id ||
+            data.id ||
+            null;
+
+        if (paperId) {
+            paperId.textContent =
+                currentPaperId;
+        }
+
+        if (
+            sessionId &&
+            currentSessionId
+        ) {
+            sessionId.textContent =
+                currentSessionId;
+        }
+
+        if (
+            data.filename &&
+            paperFilename
+        ) {
+            paperFilename.textContent =
+                data.filename;
+        }
+
+        showReading();
+
+        await loadGuidedReading(
+            currentPaperId
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Session start error:",
+            error
+        );
+
+        if (uploadStatus) {
+
+            uploadStatus.textContent =
+                error.message;
+
+            uploadStatus.className =
+                "error-message";
+        }
+    }
+}
+
 
 function showReading() {
 
-    showSection(
+    showOnlySection(
         readingSection
     );
 
-    updateActiveNav(null);
+    updatePageTitle(
+        "Academic Reading"
+    );
 
-    if (pageTitle) {
-
-        pageTitle.textContent =
-            "Reading Workspace";
-    }
-
-    if (summaryOutput) {
-
-        summaryOutput.innerHTML =
-            "<p>Click Generate Summary to begin.</p>";
-    }
+    setActiveNavigation("");
 
     if (guidedSection) {
+        guidedSection.classList.remove(
+            "hidden"
+        );
+    }
 
-        guidedSection.classList.add(
+    if (questionSection) {
+        questionSection.classList.remove(
             "hidden"
         );
     }
 
     if (quizSection) {
-
-        quizSection.classList.add(
+        quizSection.classList.remove(
             "hidden"
         );
     }
 
     if (completionSection) {
-
         completionSection.classList.add(
             "hidden"
         );
     }
 
-    if (quizResult) {
-
-        quizResult.innerHTML =
-            "";
-    }
-
-    if (guidedContent) {
-
-        guidedContent.innerHTML =
-            `
-                <div class="guided-item">
-
-                    <h3>
-                        <span class="guided-number">1</span>
-                        Main Idea
-                    </h3>
-
-                    <p>
-                        Generate the summary first.
-                        The main idea of your paper will
-                        appear here.
-                    </p>
-
-                </div>
-
-                <div class="guided-item">
-
-                    <h3>
-                        <span class="guided-number">2</span>
-                        Key Concepts
-                    </h3>
-
-                    <p>
-                        Important concepts from the paper
-                        will be displayed here.
-                    </p>
-
-                </div>
-
-                <div class="guided-item">
-
-                    <h3>
-                        <span class="guided-number">3</span>
-                        What to Remember
-                    </h3>
-
-                    <p>
-                        Review the central message of the
-                        paper before starting the quiz.
-                    </p>
-
-                </div>
-            `;
-    }
-
-    if (quizContainer) {
-
-        quizContainer.innerHTML =
-            "Loading quiz...";
-    }
-
-    currentQuiz = [];
+    resetQuizToLockedState();
 }
 
 
 // ============================================================
-// CREATE GUIDED READING
+// SUMMARY
 // ============================================================
 
-function createGuidedReading(summaryText) {
+
+async function loadSummary() {
+    const id = getCurrentPaperId();
+
+    if (!id) {
+        if (summaryOutput) {
+            summaryOutput.textContent =
+                "No paper is currently selected.";
+        }
+        return;
+    }
+
+    if (summaryOutput) {
+        summaryOutput.textContent =
+            "Generating your AI summary. Longer papers may take 10–15 seconds. Please wait...";
+        summaryOutput.classList.add("summary-loading");
+    }
+
+    if (summaryButton) {
+        summaryButton.disabled = true;
+        summaryButton.textContent = "Generating...";
+    }
+
+    try {
+        const data = await apiRequest(
+            "/summarize/" + id,
+            { method: "POST" }
+        );
+
+        const summary =
+            data.summary ||
+            data.text ||
+            data.result ||
+            "No summary was returned.";
+
+        if (summaryOutput) {
+            summaryOutput.textContent = summary;
+        }
+    } catch (error) {
+        console.error("Summary error:", error);
+
+        if (summaryOutput) {
+            summaryOutput.textContent =
+                "Unable to generate summary: " + error.message;
+        }
+    } finally {
+        if (summaryOutput) {
+            summaryOutput.classList.remove("summary-loading");
+        }
+
+        if (summaryButton) {
+            summaryButton.disabled = false;
+            summaryButton.textContent = "Generate AI Summary";
+        }
+    }
+}
+
+
+
+// ============================================================
+// GUIDED READING
+// ============================================================
+
+async function loadGuidedReading(id) {
+
+    if (!id) {
+        return;
+    }
+
+    if (guidedContent) {
+
+        guidedContent.innerHTML = `
+            <div class="guided-loading">
+                <div class="guided-loading-icon">✦</div>
+
+                <h3>
+                    Preparing your guided reading
+                </h3>
+
+                <p>
+                    Analysing the methodology,
+                    discussion and limitations...
+                </p>
+            </div>
+        `;
+    }
+
+    guidedState = {
+        methodology: false,
+        discussion: false,
+        limitations: false
+    };
+
+    resetQuizToLockedState();
+
+    try {
+
+        const data =
+            await apiRequest(
+                "/guided-reading/" + id
+            );
+
+        /*
+         * IMPORTANT FIX:
+         *
+         * Flask returns:
+         *
+         * {
+         *     "paper_id": 1,
+         *     "guided_reading": {
+         *         "methodology": {...},
+         *         "discussion": {...},
+         *         "limitations": {...}
+         *     }
+         * }
+         *
+         * The old code stored the entire response,
+         * so it could not find methodology/discussion/
+         * limitations.
+         */
+
+        guidedReadingData =
+            data.guided_reading ||
+            data;
+
+        renderGuidedReading();
+
+    } catch (error) {
+
+        console.error(
+            "Guided reading error:",
+            error
+        );
+
+        if (guidedContent) {
+
+            guidedContent.innerHTML = `
+                <div class="error-message">
+                    Unable to load guided reading.
+                    ${escapeHtml(
+                        error.message
+                    )}
+                </div>
+            `;
+        }
+    }
+}
+
+
+function getGuidedSectionData(
+    sectionName
+) {
+
+    if (!guidedReadingData) {
+        return null;
+    }
+
+    if (
+        guidedReadingData[sectionName] !==
+        undefined
+    ) {
+
+        return guidedReadingData[
+            sectionName
+        ];
+    }
+
+    if (
+        guidedReadingData.sections &&
+        guidedReadingData.sections[
+            sectionName
+        ] !== undefined
+    ) {
+
+        return guidedReadingData.sections[
+            sectionName
+        ];
+    }
+
+    return null;
+}
+
+
+function normaliseQuestions(
+    sectionData
+) {
+
+    if (!sectionData) {
+        return [];
+    }
+
+    if (
+        Array.isArray(
+            sectionData.questions
+        )
+    ) {
+
+        return sectionData.questions;
+    }
+
+    if (
+        Array.isArray(sectionData)
+    ) {
+
+        return sectionData;
+    }
+
+    return [];
+}
+
+
+function getSectionTitle(
+    sectionName
+) {
+
+    const titles = {
+        methodology: "Methodology",
+        discussion: "Discussion",
+        limitations: "Limitations"
+    };
+
+    return (
+        titles[sectionName] ||
+        sectionName
+    );
+}
+
+
+function getSectionIcon(
+    sectionName
+) {
+
+    const icons = {
+        methodology: "◈",
+        discussion: "◉",
+        limitations: "△"
+    };
+
+    return (
+        icons[sectionName] ||
+        "•"
+    );
+}
+
+
+function getSectionExplanation(
+    sectionData
+) {
+
+    if (!sectionData) {
+        return "";
+    }
+
+    /*
+     * Backend calls this field "reason".
+     */
+
+    return (
+        sectionData.reason ||
+        sectionData.explanation ||
+        sectionData.description ||
+        sectionData.summary ||
+        ""
+    );
+}
+
+
+function getQuestionText(
+    question
+) {
+
+    if (
+        typeof question ===
+        "string"
+    ) {
+
+        return question;
+    }
+
+    if (!question) {
+        return "";
+    }
+
+    return (
+        question.question ||
+        question.prompt ||
+        question.text ||
+        ""
+    );
+}
+
+
+function renderGuidedReading() {
 
     if (!guidedContent) {
         return;
     }
 
-    const cleanText =
-        String(summaryText || "")
-            .trim();
+    const sectionNames = [
+        "methodology",
+        "discussion",
+        "limitations"
+    ];
 
-    if (!cleanText) {
+    let html = `
+        <div class="guided-progress">
 
-        guidedContent.innerHTML =
-            `
-                <div class="guided-item">
+            <div class="guided-progress-top">
 
-                    <h3>
-                        <span class="guided-number">1</span>
-                        Main Idea
-                    </h3>
+                <div>
 
-                    <p>
-                        No summary information was returned.
-                    </p>
+                    <div class="guided-progress-title">
+                        Guided Reading Progress
+                    </div>
+
+                    <div class="guided-progress-subtitle">
+                        Complete all three sections
+                        before taking the quiz.
+                    </div>
 
                 </div>
+
+                <div
+                    id="guidedProgressStatus"
+                    class="guided-progress-status"
+                >
+                    0 of 3 sections completed
+                </div>
+
+            </div>
+
+            <div class="guided-progress-bar">
+
+                <div
+                    id="guidedProgressFill"
+                    class="guided-progress-fill"
+                ></div>
+
+            </div>
+
+        </div>
+    `;
+
+    sectionNames.forEach(
+        (sectionName, index) => {
+
+            const sectionData =
+                getGuidedSectionData(
+                    sectionName
+                );
+
+            const title =
+                getSectionTitle(
+                    sectionName
+                );
+
+            const icon =
+                getSectionIcon(
+                    sectionName
+                );
+
+            const explanation =
+                getSectionExplanation(
+                    sectionData
+                );
+
+            const questions =
+                normaliseQuestions(
+                    sectionData
+                );
+
+            const found =
+                sectionData &&
+                sectionData.found;
+
+            html += `
+                <article
+                    class="guided-card"
+                    data-guided-section="${sectionName}"
+                >
+
+                    <div class="guided-card-number">
+                        0${index + 1}
+                    </div>
+
+                    <div class="guided-card-header">
+
+                        <div class="guided-card-icon">
+                            ${icon}
+                        </div>
+
+                        <div class="guided-card-heading">
+
+                            <h3>
+                                ${escapeHtml(title)}
+                            </h3>
+
+                            <div class="guided-card-purpose">
+                                Reflect on this part of the research paper
+                            </div>
+
+                        </div>
+
+                        <div
+                            class="guided-card-complete"
+                            id="${sectionName}Complete"
+                            aria-label="${escapeHtml(title)} completion status"
+                        >
+                            ✓
+                        </div>
+
+                    </div>
+
+                    ${
+                        found
+                            ? `
+                                <div class="guided-found">
+                                    <span>✓</span>
+                                    <div>
+                                        <strong>Section identified</strong>
+                                        <p>
+                                            Relevant content was detected
+                                            in your paper.
+                                        </p>
+                                    </div>
+                                </div>
+                            `
+                            : `
+                                <div class="guided-not-found">
+                                    <div>
+                                        <strong>Section not clearly identified</strong>
+                                        <p>
+                                            No clear ${escapeHtml(title)}
+                                            heading was detected automatically.
+                                            You can still answer the questions
+                                            using the relevant parts of your paper.
+                                        </p>
+                                    </div>
+                                </div>
+                            `
+                    }
+
+                    ${
+                        explanation
+                            ? `
+                                <div class="guided-explanation">
+                                    ${formatText(
+                                        explanation
+                                    )}
+                                </div>
+                            `
+                            : ""
+                    }
+
+                    <div class="guided-prompts">
             `;
+
+            if (
+                questions.length ===
+                0
+            ) {
+
+                html += `
+                    <div class="guided-empty">
+                        No guided questions were
+                        generated for this section.
+                    </div>
+                `;
+
+            } else {
+
+                questions.forEach(
+                    (
+                        question,
+                        questionIndex
+                    ) => {
+
+                        const questionText =
+                            getQuestionText(
+                                question
+                            );
+
+                        html += `
+                            <div class="guided-question">
+
+                                <div class="guided-question-number">
+                                    ${questionIndex + 1}
+                                </div>
+
+                                <div class="guided-question-body">
+
+                                    <div class="guided-question-text">
+                                        ${escapeHtml(
+                                            questionText
+                                        )}
+                                    </div>
+
+                                    <textarea
+                                        class="guided-answer"
+                                        data-section="${sectionName}"
+                                        placeholder="Write your answer here..."
+                                        rows="4"
+                                    ></textarea>
+
+                                </div>
+
+                            </div>
+                        `;
+                    }
+                );
+            }
+
+            html += `
+                    </div>
+
+                    <button
+                        type="button"
+                        class="guided-check"
+                        data-section="${sectionName}"
+                    >
+                        <span>✓</span>
+
+                        Mark ${escapeHtml(title)}
+                        as complete
+                    </button>
+
+                </article>
+            `;
+        }
+    );
+
+    guidedContent.innerHTML =
+        html;
+
+    const checkButtons =
+        guidedContent.querySelectorAll(
+            ".guided-check"
+        );
+
+    checkButtons.forEach(
+        (button) => {
+
+            button.addEventListener(
+                "click",
+                () => {
+
+                    checkGuidedAnswers(
+                        button.dataset.section
+                    );
+
+                }
+            );
+
+        }
+    );
+
+    updateGuidedProgress();
+}
+
+function checkGuidedAnswers(
+    sectionName
+) {
+
+    if (!sectionName) {
+        return;
+    }
+
+    const card =
+        guidedContent &&
+        guidedContent.querySelector(
+            '[data-guided-section="' +
+            sectionName +
+            '"]'
+        );
+
+    if (!card) {
+        return;
+    }
+
+    const answers =
+        card.querySelectorAll(
+            ".guided-answer"
+        );
+
+    let hasContent =
+        true;
+
+    answers.forEach(
+        (answer) => {
+
+            if (
+                !answer.value.trim()
+            ) {
+                hasContent = false;
+            }
+
+        }
+    );
+
+    if (
+        answers.length ===
+        0
+    ) {
+        hasContent = true;
+    }
+
+    if (!hasContent) {
+
+        let message =
+            card.querySelector(
+                ".guided-validation"
+            );
+
+        if (!message) {
+
+            message =
+                document.createElement(
+                    "div"
+                );
+
+            message.className =
+                "guided-validation";
+
+            const button =
+                card.querySelector(
+                    ".guided-check"
+                );
+
+            card.insertBefore(
+                message,
+                button
+            );
+        }
+
+        message.textContent =
+            "Please answer all guided questions before completing this section.";
 
         return;
     }
 
-    const sentences =
-        cleanText
-            .replace(/\n+/g, " ")
-            .split(/(?<=[.!?])\s+/)
-            .map(sentence => sentence.trim())
-            .filter(sentence => sentence.length > 0);
+    guidedState[
+        sectionName
+    ] = true;
 
-    const mainIdea =
-        sentences.slice(0, 2).join(" ");
-
-    const keyConcepts =
-        sentences.slice(
-            2,
-            Math.min(5, sentences.length)
-        ).join(" ");
-
-    const takeaway =
-        sentences.length > 5
-            ? sentences.slice(5, 8).join(" ")
-            : sentences.slice(2).join(" ");
-
-    guidedContent.innerHTML =
-        `
-            <div class="guided-item">
-
-                <h3>
-                    <span class="guided-number">1</span>
-                    Main Idea
-                </h3>
-
-                <p>
-                    ${escapeHtml(
-                        mainIdea ||
-                        "Review the generated summary to identify the main idea."
-                    )}
-                </p>
-
-            </div>
-
-
-            <div class="guided-item">
-
-                <h3>
-                    <span class="guided-number">2</span>
-                    Key Concepts
-                </h3>
-
-                <p>
-                    ${escapeHtml(
-                        keyConcepts ||
-                        "Focus on the important concepts presented in the summary."
-                    )}
-                </p>
-
-            </div>
-
-
-            <div class="guided-item">
-
-                <h3>
-                    <span class="guided-number">3</span>
-                    What to Remember
-                </h3>
-
-                <p>
-                    ${escapeHtml(
-                        takeaway ||
-                        "Review the central message before attempting the quiz."
-                    )}
-                </p>
-
-            </div>
-        `;
-}
-
-
-// ============================================================
-// GENERATE SUMMARY
-// ============================================================
-
-if (summaryButton) {
-
-    summaryButton.addEventListener(
-        "click",
-        async () => {
-
-            if (!currentPaperId) {
-
-                if (summaryOutput) {
-
-                    summaryOutput.innerHTML =
-                        "<p>No paper is currently loaded.</p>";
-                }
-
-                return;
-            }
-
-            summaryButton.disabled =
-                true;
-
-            summaryButton.textContent =
-                "Generating...";
-
-            if (summaryOutput) {
-
-                summaryOutput.innerHTML =
-                    "<p>Generating your academic summary...</p>";
-            }
-
-            try {
-
-                const data =
-                    await apiRequest(
-                        `/summarize/${currentPaperId}`,
-                        {
-                            method: "POST"
-                        }
-                    );
-
-                if (summaryOutput) {
-
-                    summaryOutput.innerHTML =
-                        formatSummary(
-                            data.summary
-                        );
-                }
-
-
-                // SHOW AND POPULATE GUIDED READING
-
-                createGuidedReading(
-                    data.summary
-                );
-
-                if (guidedSection) {
-
-                    guidedSection.classList.remove(
-                        "hidden"
-                    );
-                }
-
-
-                // LOAD QUIZ
-
-                await loadQuiz();
-
-            } catch (error) {
-
-                console.error(
-                    "Summary error:",
-                    error
-                );
-
-                if (summaryOutput) {
-
-                    summaryOutput.innerHTML =
-                        `
-                            <div class="error-state">
-                                Error:
-                                ${escapeHtml(error.message)}
-                            </div>
-                        `;
-                }
-
-            } finally {
-
-                summaryButton.disabled =
-                    false;
-
-                summaryButton.textContent =
-                    "Generate Summary";
-            }
-        }
+    card.classList.add(
+        "completed"
     );
-}
 
+    const button =
+        card.querySelector(
+            ".guided-check"
+        );
 
-// ============================================================
-// FORMAT SUMMARY
-// ============================================================
+    if (button) {
 
-function formatSummary(text) {
+        button.classList.add(
+            "checked"
+        );
 
-    if (!text) {
-
-        return `
-            <p>
-                No summary was generated.
-            </p>
+        button.innerHTML = `
+            <span>✓</span>
+            ${escapeHtml(
+                getSectionTitle(
+                    sectionName
+                )
+            )}
+            completed
         `;
     }
 
-    return escapeHtml(text)
-        .replace(/\n\n/g, "<br><br>")
-        .replace(/\n/g, "<br>");
+    const completeIndicator =
+        document.getElementById(
+            sectionName +
+            "Complete"
+        );
+
+    if (completeIndicator) {
+
+        completeIndicator.classList.add(
+            "visible"
+        );
+    }
+
+    const validation =
+        card.querySelector(
+            ".guided-validation"
+        );
+
+    if (validation) {
+        validation.remove();
+    }
+
+    updateGuidedProgress();
+
+    const allComplete =
+        guidedState.methodology &&
+        guidedState.discussion &&
+        guidedState.limitations;
+
+    if (allComplete) {
+        unlockQuiz();
+    }
+}
+
+
+function updateGuidedProgress() {
+
+    const completed =
+        Object.values(
+            guidedState
+        ).filter(Boolean).length;
+
+    const total =
+        3;
+
+    const percentage =
+        (completed / total) *
+        100;
+
+    const progressFill =
+        document.getElementById(
+            "guidedProgressFill"
+        );
+
+    const progressStatus =
+        document.getElementById(
+            "guidedProgressStatus"
+        );
+
+    if (progressFill) {
+
+        progressFill.style.width =
+            percentage + "%";
+    }
+
+    if (progressStatus) {
+
+        progressStatus.textContent =
+            completed +
+            " of " +
+            total +
+            " sections completed";
+    }
 }
 
 
 // ============================================================
-// LOAD QUIZ
+// QUIZ
 // ============================================================
 
-async function loadQuiz() {
+function resetQuizToLockedState() {
 
-    if (!currentPaperId) {
-        return false;
+    if (!quizSection) {
+        return;
+    }
+
+    quizSection.classList.remove(
+        "hidden"
+    );
+
+    if (quizResult) {
+
+        quizResult.textContent =
+            "";
+
+        quizResult.className =
+            "quiz-result";
+    }
+
+    if (submitQuizButton) {
+
+        submitQuizButton.disabled =
+            true;
+    }
+
+    if (quizContainer) {
+
+        quizContainer.innerHTML = `
+            <div class="quiz-locked">
+
+                <div class="quiz-locked-icon">
+                    🔒
+                </div>
+
+                <div class="quiz-locked-content">
+
+                    <div class="quiz-locked-label">
+                        Comprehension Check
+                    </div>
+
+                    <h3>
+                        Quiz Locked
+                    </h3>
+
+                    <p>
+                        Complete the Methodology,
+                        Discussion and Limitations
+                        sections above to unlock
+                        your comprehension quiz.
+                    </p>
+
+                    <div class="quiz-requirements">
+
+                        <div>
+                            <span>○</span>
+                            Methodology
+                        </div>
+
+                        <div>
+                            <span>○</span>
+                            Discussion
+                        </div>
+
+                        <div>
+                            <span>○</span>
+                            Limitations
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        `;
+    }
+}
+
+
+async function unlockQuiz() {
+
+    if (!quizSection) {
+        return;
+    }
+
+    quizSection.classList.remove(
+        "hidden"
+    );
+
+    if (quizContainer) {
+
+        quizContainer.innerHTML = `
+            <div class="quiz-loading">
+
+                <div class="quiz-loading-icon">
+                    ✦
+                </div>
+
+                <h3>
+                    Quiz unlocked
+                </h3>
+
+                <p>
+                    Preparing your comprehension
+                    questions...
+                </p>
+
+            </div>
+        `;
     }
 
     try {
 
-        if (quizContainer) {
-
-            quizContainer.innerHTML =
-                "<p>Loading quiz questions...</p>";
-        }
-
-        const data =
-            await apiRequest(
-                `/quiz/${currentPaperId}`
-            );
-
-        currentQuiz =
-            data.questions || [];
-
-        renderQuiz();
-
-        if (quizSection) {
-
-            quizSection.classList.remove(
-                "hidden"
-            );
-        }
-
-        return true;
+        await loadQuiz();
 
     } catch (error) {
 
@@ -1100,23 +1576,75 @@ async function loadQuiz() {
 
         if (quizContainer) {
 
-            quizContainer.innerHTML =
-                `
-                    <div class="error-state">
-                        Error loading quiz:
-                        ${escapeHtml(error.message)}
-                    </div>
-                `;
+            quizContainer.innerHTML = `
+                <div class="error-message">
+                    Unable to load the quiz.
+                    ${escapeHtml(
+                        error.message
+                    )}
+                </div>
+            `;
         }
-
-        return false;
     }
 }
 
 
-// ============================================================
-// RENDER QUIZ
-// ============================================================
+async function loadQuiz() {
+
+    const id =
+        getCurrentPaperId();
+
+    if (!id) {
+        return;
+    }
+
+    const data =
+        await apiRequest(
+            "/quiz/" + id
+        );
+
+    currentQuiz =
+        data.quiz ||
+        data.questions ||
+        data;
+
+    renderQuiz();
+}
+
+
+function getQuizQuestions() {
+
+    if (!currentQuiz) {
+        return [];
+    }
+
+    if (
+        Array.isArray(
+            currentQuiz
+        )
+    ) {
+        return currentQuiz;
+    }
+
+    if (
+        Array.isArray(
+            currentQuiz.questions
+        )
+    ) {
+        return currentQuiz.questions;
+    }
+
+    if (
+        Array.isArray(
+            currentQuiz.quiz
+        )
+    ) {
+        return currentQuiz.quiz;
+    }
+
+    return [];
+}
+
 
 function renderQuiz() {
 
@@ -1124,345 +1652,548 @@ function renderQuiz() {
         return;
     }
 
-    if (currentQuiz.length === 0) {
+    const questions =
+        getQuizQuestions();
 
-        quizContainer.innerHTML =
-            `
-                <div class="empty-state">
-                    No quiz questions available.
-                </div>
-            `;
+    if (
+        !questions.length
+    ) {
+
+        quizContainer.innerHTML = `
+            <div class="quiz-empty">
+                No quiz questions are
+                available for this paper.
+            </div>
+        `;
 
         return;
     }
 
-    quizContainer.innerHTML =
-        currentQuiz.map(
-            (question, index) => {
+    let html =
+        "";
 
-                const options =
-                    Array.isArray(
-                        question.options
-                    )
-                        ? question.options
-                        : [];
+    questions.forEach(
+        (
+            question,
+            index
+        ) => {
 
-                return `
-                    <div class="question-box">
+            const questionText =
+                getQuestionText(
+                    question
+                );
 
-                        <h3>
-                            ${index + 1}.
-                            ${escapeHtml(
-                                question.question
-                            )}
-                        </h3>
+            const options =
+                question.options ||
+                question.choices ||
+                [];
 
-                        <div class="quiz-options">
+            html += `
+                <div
+                    class="quiz-question"
+                    data-question-index="${index}"
+                >
 
-                            ${options.map(
-                                (option, optionIndex) => {
+                    <div class="quiz-question-top">
 
-                                    return `
-                                        <label>
+                        <span class="quiz-question-number">
+                            ${String(
+                                index + 1
+                            ).padStart(2, "0")}
+                        </span>
 
-                                            <input
-                                                type="radio"
-                                                name="question-${question.id}"
-                                                value="${optionIndex}"
-                                            >
-
-                                            ${escapeHtml(
-                                                option
-                                            )}
-
-                                        </label>
-                                    `;
-                                }
-                            ).join("")}
-
-                        </div>
+                        <span class="quiz-question-label">
+                            Question ${index + 1}
+                        </span>
 
                     </div>
-                `;
+
+                    <h3>
+                        ${escapeHtml(
+                            questionText
+                        )}
+                    </h3>
+
+                    <div class="quiz-options">
+            `;
+
+            if (
+                Array.isArray(
+                    options
+                )
+            ) {
+
+                options.forEach(
+                    (
+                        option,
+                        optionIndex
+                    ) => {
+
+                        const optionText =
+                            typeof option ===
+                            "string"
+                                ? option
+                                : (
+                                    option.text ||
+                                    option.label ||
+                                    option.answer ||
+                                    ""
+                                );
+
+                        html += `
+                            <label class="quiz-option">
+
+                                <input
+                                    type="radio"
+                                    name="quiz-question-${index}"
+                                    value="${escapeAttribute(
+                                        String(
+                                            optionIndex
+                                        )
+                                    )}"
+                                >
+
+                                <span class="quiz-option-marker">
+                                    ${String.fromCharCode(
+                                        65 +
+                                        optionIndex
+                                    )}
+                                </span>
+
+                                <span class="quiz-option-text">
+                                    ${escapeHtml(
+                                        optionText
+                                    )}
+                                </span>
+
+                            </label>
+                        `;
+                    }
+                );
             }
-        ).join("");
+
+            html += `
+                    </div>
+
+                </div>
+            `;
+        }
+    );
+
+    quizContainer.innerHTML =
+        html;
+
+    if (submitQuizButton) {
+
+        submitQuizButton.disabled =
+            false;
+    }
+
+    if (quizResult) {
+
+        quizResult.textContent =
+            "";
+
+        quizResult.className =
+            "quiz-result";
+    }
 }
 
 
 // ============================================================
-// SUBMIT QUIZ
+// QUIZ SUBMISSION
 // ============================================================
 
-if (submitQuizButton) {
+async function submitQuiz() {
 
-    submitQuizButton.addEventListener(
-        "click",
-        async () => {
+    const id =
+        getCurrentPaperId();
 
-            if (!currentPaperId) {
+    if (!id) {
 
-                if (quizResult) {
+        if (quizResult) {
 
-                    quizResult.innerHTML =
-                        "<p>No paper is currently loaded.</p>";
-                }
+            quizResult.textContent =
+                "No paper is currently selected.";
 
-                return;
+            quizResult.className =
+                "quiz-result error-message";
+        }
+
+        return;
+    }
+
+    const questions =
+        getQuizQuestions();
+
+    if (!questions.length) {
+
+        if (quizResult) {
+
+            quizResult.textContent =
+                "No quiz questions are available.";
+
+            quizResult.className =
+                "quiz-result error-message";
+        }
+
+        return;
+    }
+
+    /*
+     * IMPORTANT:
+     *
+     * The Flask backend expects:
+     *
+     * {
+     *     "answers": {
+     *         "1": "1",
+     *         "2": "1",
+     *         "3": "0",
+     *         "4": "2",
+     *         "5": "0"
+     *     }
+     * }
+     *
+     * NOT:
+     *
+     * [
+     *     "1",
+     *     "1",
+     *     "0",
+     *     "2",
+     *     "0"
+     * ]
+     */
+
+    const answers = {};
+
+    for (
+        let index = 0;
+        index < questions.length;
+        index++
+    ) {
+
+        const selected =
+            document.querySelector(
+                'input[name="quiz-question-' +
+                index +
+                '"]:checked'
+            );
+
+        if (!selected) {
+
+            if (quizResult) {
+
+                quizResult.textContent =
+                    "Please answer every quiz question before submitting.";
+
+                quizResult.className =
+                    "quiz-result error-message";
             }
 
+            return;
+        }
 
-            if (currentQuiz.length === 0) {
+        const questionId =
+            String(
+                questions[index].id
+            );
 
-                const loaded =
-                    await loadQuiz();
+        answers[
+            questionId
+        ] =
+            selected.value;
+    }
 
-                if (!loaded) {
-                    return;
-                }
-            }
+    if (
+        Object.keys(answers).length !==
+        questions.length
+    ) {
 
+        if (quizResult) {
 
-            const answers = {};
-            let unanswered = 0;
+            quizResult.textContent =
+                "Please answer every quiz question before submitting.";
 
+            quizResult.className =
+                "quiz-result error-message";
+        }
 
-            currentQuiz.forEach(
-                question => {
+        return;
+    }
 
-                    const selected =
-                        document.querySelector(
-                            `input[name="question-${question.id}"]:checked`
-                        );
+    if (submitQuizButton) {
 
+        submitQuizButton.disabled =
+            true;
 
-                    if (selected) {
+        submitQuizButton.textContent =
+            "Checking answers...";
+    }
 
-                        answers[
-                            String(question.id)
-                        ] =
-                            Number(
-                                selected.value
-                            );
+    try {
 
-                    } else {
+        const data =
+            await apiRequest(
+                "/quiz/" +
+                id +
+                "/submit",
+                {
+                    method: "POST",
 
-                        unanswered++;
+                    body: {
+                        answers:
+                            answers,
+
+                        session_id:
+                            currentSessionId
                     }
-
                 }
             );
 
+        const score =
+            data.score;
 
-            if (unanswered > 0) {
+        const totalQuestions =
+            data.total_questions ||
+            questions.length;
 
-                if (quizResult) {
+        const percentage =
+            data.percentage;
 
-                    quizResult.innerHTML =
-                        `
-                            <p>
-                                Please answer all
-                                ${currentQuiz.length}
-                                questions before submitting.
-                            </p>
-                        `;
-                }
+        const answeredCount =
+            Object.keys(answers).length;
 
-                return;
-            }
+        if (quizResult) {
 
+    let resultText =
+        "Quiz submitted successfully.";
+
+    if (
+        score !== undefined &&
+        score !== null
+    ) {
+
+        resultText =
+            "You scored " +
+            score +
+            " / " +
+            totalQuestions;
+
+        if (
+            percentage !==
+            undefined &&
+            percentage !== null
+        ) {
+
+            resultText +=
+                " (" +
+                percentage +
+                "%)";
+        }
+
+        resultText +=
+            " — Questions answered: " +
+            answeredCount +
+            " / " +
+            totalQuestions;
+    }
+
+    quizResult.textContent =
+        resultText;
+
+    quizResult.className =
+        "quiz-result quiz-score";
+}
+
+        if (submitQuizButton) {
 
             submitQuizButton.disabled =
                 true;
 
             submitQuizButton.textContent =
-                "Submitting...";
-
-
-            try {
-
-                const data =
-                    await apiRequest(
-                        `/quiz/${currentPaperId}/submit`,
-                        {
-                            method: "POST",
-
-                            body: JSON.stringify({
-                                answers: answers,
-
-                                session_id:
-                                    currentSessionId
-                            })
-                        }
-                    );
-
-
-                // ====================================================
-                // PERCENTAGE CALCULATION
-                // ====================================================
-
-                const score =
-                    Number(data.score) || 0;
-
-                const totalQuestions =
-                    Number(data.total_questions) ||
-                    currentQuiz.length ||
-                    1;
-
-                const percentage =
-                    Math.round(
-                        (score / totalQuestions) * 100
-                    );
-
-
-                if (quizResult) {
-
-                    quizResult.innerHTML =
-                        `
-                            <div class="card">
-
-                                <div class="eyebrow">
-                                    Quiz completed
-                                </div>
-
-                                <div class="card-title">
-                                    Your Result
-                                </div>
-
-                                <div class="quiz-percentage">
-                                    ${percentage}%
-                                </div>
-
-                                <div class="quiz-score-detail">
-                                    ${score}
-                                    correct out of
-                                    ${totalQuestions}
-                                    questions.
-                                </div>
-
-                            </div>
-                        `;
-                }
-
-
-                if (completionSection) {
-
-                    completionSection.classList.remove(
-                        "hidden"
-                    );
-                }
-
-            } catch (error) {
-
-                console.error(
-                    "Quiz submission error:",
-                    error
-                );
-
-                if (quizResult) {
-
-                    quizResult.innerHTML =
-                        `
-                            <div class="error-state">
-                                Error:
-                                ${escapeHtml(
-                                    error.message
-                                )}
-                            </div>
-                        `;
-                }
-
-            } finally {
-
-                submitQuizButton.disabled =
-                    false;
-
-                submitQuizButton.textContent =
-                    "Submit Quiz";
-            }
-
+                "Quiz Submitted";
         }
-    );
+
+        showCompletion();
+
+    } catch (error) {
+
+        console.error(
+            "Quiz submission error:",
+            error
+        );
+
+        if (quizResult) {
+
+            quizResult.textContent =
+                "Unable to submit quiz: " +
+                error.message;
+
+            quizResult.className =
+                "quiz-result error-message";
+        }
+
+        if (submitQuizButton) {
+
+            submitQuizButton.disabled =
+                false;
+
+            submitQuizButton.textContent =
+                "Submit Quiz";
+        }
+    }
 }
 
 
 // ============================================================
-// FINISH READING
+// COMPLETION
 // ============================================================
 
-if (finishReadingButton) {
+function showCompletion() {
 
-    finishReadingButton.addEventListener(
-        "click",
-        async () => {
+    if (completionSection) {
 
-            if (!currentSessionId) {
+        completionSection.classList.remove(
+            "hidden"
+        );
+    }
 
-                showDashboard();
+    if (completionSection) {
 
-                return;
+        completionSection.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+    }
+}
+
+
+async function finishReading() {
+
+    if (!currentSessionId) {
+
+        showDashboard();
+
+        return;
+    }
+
+    if (finishReadingButton) {
+
+        finishReadingButton.disabled =
+            true;
+
+        finishReadingButton.textContent =
+            "Finishing...";
+    }
+
+    try {
+
+        await apiRequest(
+            "/session/complete/" +
+            currentSessionId,
+            {
+                method: "POST"
             }
+        );
 
+        currentPaperId =
+            null;
+
+        currentSessionId =
+            null;
+
+        guidedReadingData =
+            null;
+
+        guidedState = {
+            methodology: false,
+            discussion: false,
+            limitations: false
+        };
+
+        currentQuiz =
+            null;
+
+        showDashboard();
+
+    } catch (error) {
+
+        console.error(
+            "Finish reading error:",
+            error
+        );
+
+        if (quizResult) {
+
+            quizResult.textContent =
+                "Unable to finish reading session: " +
+                error.message;
+
+            quizResult.className =
+                "quiz-result error-message";
+        }
+
+    } finally {
+
+        if (finishReadingButton) {
 
             finishReadingButton.disabled =
-                true;
+                false;
 
             finishReadingButton.textContent =
-                "Saving...";
-
-
-            try {
-
-                await apiRequest(
-                    `/session/complete/${currentSessionId}`,
-                    {
-                        method: "POST"
-                    }
-                );
-
-
-                currentPaperId = null;
-                currentSessionId = null;
-                currentQuiz = [];
-
-
-                showDashboard();
-
-            } catch (error) {
-
-                console.error(
-                    "Completion error:",
-                    error
-                );
-
-                if (quizResult) {
-
-                    quizResult.innerHTML =
-                        `
-                            <div class="error-state">
-                                Could not complete the session:
-                                ${escapeHtml(
-                                    error.message
-                                )}
-                            </div>
-                        `;
-                }
-
-            } finally {
-
-                finishReadingButton.disabled =
-                    false;
-
-                finishReadingButton.textContent =
-                    "Return to Dashboard";
-            }
+                "Finish Reading";
         }
-    );
+    }
 }
 
 
 // ============================================================
-// READING HISTORY
+// HISTORY
 // ============================================================
+
+async function showHistory() {
+
+    showOnlySection(
+        historySection
+    );
+
+    updatePageTitle(
+        "Reading History"
+    );
+
+    setActiveNavigation(
+        "historySection"
+    );
+
+    if (guidedSection) {
+        guidedSection.classList.add(
+            "hidden"
+        );
+    }
+
+    if (questionSection) {
+        questionSection.classList.add(
+            "hidden"
+        );
+    }
+
+    if (quizSection) {
+        quizSection.classList.add(
+            "hidden"
+        );
+    }
+
+    if (completionSection) {
+        completionSection.classList.add(
+            "hidden"
+        );
+    }
+
+    await loadHistory();
+}
+
 
 async function loadHistory() {
 
@@ -1470,98 +2201,143 @@ async function loadHistory() {
         return;
     }
 
-    historyOutput.innerHTML =
-        `
-            <div class="card">
-                <p>Loading history...</p>
-            </div>
-        `;
-
+    historyOutput.innerHTML = `
+        <div class="history-loading">
+            Loading your reading history...
+        </div>
+    `;
 
     try {
 
-        const data =
-            await apiRequest(
-                "/history"
-            );
+        const data = await apiRequest("/history");
 
         const history =
-            data.history || [];
+            data.history ||
+            data.papers ||
+            data ||
+            [];
 
+        if (
+            !Array.isArray(history) ||
+            history.length === 0
+        ) {
 
-        if (history.length === 0) {
+            historyOutput.innerHTML = `
+                <div class="empty-reading">
 
-            historyOutput.innerHTML =
-                `
-                    <div class="card">
+                    <h3>No reading history yet</h3>
 
-                        <div class="empty-state">
-                            No reading history yet.
-                        </div>
+                    <p>
+                        Upload your first academic paper
+                        to start building your reading history.
+                    </p>
 
-                    </div>
-                `;
+                </div>
+            `;
 
             return;
         }
 
+        let html = "";
 
-        historyOutput.innerHTML =
-            history.map(
-                item => {
+        history.forEach((item) => {
 
-                    const score =
-                        item.score !== null &&
-                        item.score !== undefined
+            const filename =
+                item.filename ||
+                item.title ||
+                "Untitled paper";
 
-                            ? `${item.score}/${item.total_questions}`
+            const date =
+                item.started_at ||
+                item.created_at ||
+                item.uploaded_at ||
+                item.date ||
+                "";
 
-                            : "Not completed";
+            const hasQuizResult =
+                item.score !== null &&
+                item.score !== undefined &&
+                item.total_questions !== null &&
+                item.total_questions !== undefined &&
+                Number(item.total_questions) > 0;
 
+            let quizInformation = "";
 
-                    const status =
-                        item.completed_at
-                            ? "Completed"
-                            : "In progress";
+            if (hasQuizResult) {
 
+                const score =
+                    Number(item.score);
 
-                    return `
-                        <div class="history-item">
+                const total =
+                    Number(item.total_questions);
 
-                            <h3>
-                                ${escapeHtml(
-                                    item.filename
-                                )}
-                            </h3>
+                const percentage =
+                    Math.round((score / total) * 100);
 
-                            <p>
-                                Status:
-                                <strong>
-                                    ${escapeHtml(status)}
-                                </strong>
-                            </p>
+                quizInformation = `
+                    <div class="history-quiz-result">
 
-                            <p>
-                                Quiz Score:
-                                <strong>
-                                    ${escapeHtml(score)}
-                                </strong>
-                            </p>
+                        <p>
+                            <strong>Quiz Score:</strong>
+                            ${score} / ${total}
+                        </p>
 
-                            <p>
-                                Started:
-                                <strong>
-                                    ${escapeHtml(
-                                        item.started_at
-                                    )}
-                                </strong>
-                            </p>
+                        <p>
+                            <strong>Percentage:</strong>
+                            ${percentage}%
+                        </p>
 
-                        </div>
-                    `;
-                }
-            ).join("");
+                        <p>
+                            <strong>Status:</strong>
+                            Quiz completed
+                        </p>
 
+                    </div>
+                `;
+
+            } else {
+
+                quizInformation = `
+                    <div class="history-quiz-result">
+
+                        <p>
+                            <strong>Quiz Result:</strong>
+                            Not completed yet
+                        </p>
+
+                    </div>
+                `;
+            }
+
+            html += `
+                <div class="history-item">
+
+                    <div class="history-item-main">
+
+                        <h3>
+                            ${escapeHtml(filename)}
+                        </h3>
+
+                        ${
+                            date
+                                ? `
+                                    <p>
+                                        <strong>Reading Date:</strong>
+                                        ${escapeHtml(date)}
+                                    </p>
+                                `
+                                : ""
+                        }
+
+                        ${quizInformation}
+
+                    </div>
+
+                </div>
+            `;
+        });
+
+        historyOutput.innerHTML = html;
 
     } catch (error) {
 
@@ -1570,80 +2346,357 @@ async function loadHistory() {
             error
         );
 
-        historyOutput.innerHTML =
-            `
-                <div class="card">
+        historyOutput.innerHTML = `
+            <div class="error-message">
 
-                    <div class="error-state">
+                Unable to load history.
 
-                        Error loading history:
+                ${escapeHtml(error.message)}
 
-                        ${escapeHtml(
-                            error.message
-                        )}
+            </div>
+        `;
+    }
+}
+// ============================================================
+// USER / AUTHENTICATION
+// ============================================================
 
-                    </div>
+async function loadUser() {
 
-                </div>
-            `;
+    try {
+
+        const data =
+            await apiRequest(
+                "/me"
+            );
+
+        loggedInUser =
+            data.user ||
+            data;
+
+        const user =
+            loggedInUser ||
+            {};
+
+        const username =
+            user.username ||
+            user.name ||
+            user.email ||
+            "Student";
+
+        if (sidebarUsername) {
+
+            sidebarUsername.textContent =
+                username;
+        }
+
+        if (sidebarAvatar) {
+
+            const firstLetter =
+                username
+                    .charAt(0)
+                    .toUpperCase();
+
+            sidebarAvatar.textContent =
+                firstLetter;
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Unable to load user:",
+            error
+        );
     }
 }
 
 
+async function logout() {
+
+    if (logoutButton) {
+
+        logoutButton.disabled =
+            true;
+
+        logoutButton.textContent =
+            "Logging out...";
+    }
+
+    try {
+
+        await apiRequest(
+            "/logout",
+            {
+                method: "POST"
+            }
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Logout error:",
+            error
+        );
+    }
+
+    window.location.href =
+        "login.html";
+}
+
+
 // ============================================================
-// LOGOUT
+// NAVIGATION EVENTS
 // ============================================================
+
+document
+    .querySelectorAll(".nav-button")
+    .forEach(
+        (button) => {
+
+            button.addEventListener(
+                "click",
+                () => {
+
+                    const section =
+                        button.dataset.section;
+
+                    if (
+                        section ===
+                        "dashboardSection"
+                    ) {
+                        showDashboard();
+                    }
+
+                    if (
+                        section ===
+                        "uploadSection"
+                    ) {
+                        showUpload();
+                    }
+
+                    if (
+                        section ===
+                        "historySection"
+                    ) {
+                        showHistory();
+                    }
+
+                }
+            );
+
+        }
+    );
+
+
+
+    if (startReadingButton) {
+
+    startReadingButton.addEventListener(
+        "click",
+        showUpload
+    );
+}
+
+
+if (dashboardHistoryButton) {
+
+    dashboardHistoryButton.addEventListener(
+        "click",
+        showHistory
+    );
+}
+
+
+if (uploadButton) {
+
+    uploadButton.addEventListener(
+        "click",
+        uploadPaper
+    );
+}
+
+
+if (summaryButton) {
+
+    summaryButton.addEventListener(
+        "click",
+        loadSummary
+    );
+}
+
+
+async function askQuestion() {
+    const id = getCurrentPaperId();
+
+    if (!id) {
+        return;
+    }
+
+    const question =
+        paperQuestion && paperQuestion.value
+            ? paperQuestion.value.trim()
+            : "";
+
+    if (!question) {
+        if (questionResult) {
+            questionResult.textContent =
+                "Please enter a question first.";
+        }
+        return;
+    }
+
+    if (questionResult) {
+        questionResult.textContent =
+            "Thinking about your question...";
+    }
+
+    if (askQuestionButton) {
+        askQuestionButton.disabled = true;
+        askQuestionButton.textContent = "Asking...";
+    }
+
+    try {
+        const data = await apiRequest("/ask/" + id, {
+            method: "POST",
+            body: { question: question }
+        });
+
+        const answer =
+            data.answer ||
+            data.response ||
+            data.result ||
+            "No answer was returned.";
+
+        if (questionResult) {
+            questionResult.textContent = answer;
+        }
+    } catch (error) {
+        console.error("Question error:", error);
+
+        if (questionResult) {
+            questionResult.textContent =
+                "Unable to answer: " + error.message;
+        }
+    } finally {
+        if (askQuestionButton) {
+            askQuestionButton.disabled = false;
+            askQuestionButton.textContent = "Ask Question";
+        }
+    }
+}
+if (askQuestionButton) {
+
+    askQuestionButton.addEventListener(
+        "click",
+        askQuestion
+    );
+}
+
+
+if (submitQuizButton) {
+
+    submitQuizButton.addEventListener(
+        "click",
+        submitQuiz
+    );
+}
+
+
+if (finishReadingButton) {
+
+    finishReadingButton.addEventListener(
+        "click",
+        finishReading
+    );
+}
+
 
 if (logoutButton) {
 
     logoutButton.addEventListener(
         "click",
-        async () => {
-
-            logoutButton.disabled =
-                true;
-
-            try {
-
-                await apiRequest(
-                    "/logout",
-                    {
-                        method: "POST"
-                    }
-                );
-
-            } catch (error) {
-
-                console.error(
-                    "Logout error:",
-                    error
-                );
-
-            } finally {
-
-                window.location.href =
-                    "index.html";
-            }
-        }
+        logout
     );
 }
 
 
 // ============================================================
-// INITIALISE APPLICATION
+// SMALL UTILITY FUNCTIONS
+// ============================================================
+
+function escapeHtml(value) {
+
+    if (
+        value === null ||
+        value === undefined
+    ) {
+        return "";
+    }
+
+    return String(value)
+        .replace(
+            /&/g,
+            "&amp;"
+        )
+        .replace(
+            /</g,
+            "&lt;"
+        )
+        .replace(
+            />/g,
+            "&gt;"
+        )
+        .replace(
+            /"/g,
+            "&quot;"
+        )
+        .replace(
+            /'/g,
+            "&#039;"
+        );
+}
+
+
+function escapeAttribute(value) {
+
+    return escapeHtml(value);
+}
+
+
+function formatText(value) {
+
+    if (
+        value === null ||
+        value === undefined
+    ) {
+        return "";
+    }
+
+    return escapeHtml(value)
+        .replace(
+            /\n\n/g,
+            "</p><p>"
+        )
+        .replace(
+            /\n/g,
+            "<br>"
+        );
+}
+
+
+// ============================================================
+// INITIALISE
 // ============================================================
 
 async function initialiseDashboard() {
 
-    const authenticated =
-        await loadUser();
-
-    if (!authenticated) {
-        return;
-    }
+    await loadUser();
 
     showDashboard();
 }
 
 
-initialiseDashboard();
+document.addEventListener(
+    "DOMContentLoaded",
+    initialiseDashboard
+);

@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
 
     <meta charset="UTF-8">
@@ -10,245 +9,467 @@
         content="width=device-width, initial-scale=1.0"
     >
 
-    <title>
-        Create Account | AI Reading
-    </title>
+    <title>ReadlyAI — Create Account</title>
 
-    <link
-        rel="stylesheet"
-        href="style.css"
-    >
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .auth-page {
+            min-height: 100vh;
+            background: #f5f5f3;
+            color: #171717;
+        }
+
+        .auth-header {
+            padding: 22px 5%;
+            border-bottom: 1px solid rgba(20,20,20,.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .auth-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #171717;
+            font-weight: 800;
+            letter-spacing: -.04em;
+        }
+
+        .auth-brand-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: #151515;
+            color: #b9a7ff;
+            display: grid;
+            place-items: center;
+        }
+
+        .auth-brand-mark svg {
+            width: 19px;
+            height: 19px;
+        }
+
+        .auth-home-link {
+            color: #666;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .auth-home-link:hover {
+            color: #171717;
+        }
+
+        .auth-layout {
+            width: min(1080px, 90%);
+            min-height: calc(100vh - 79px);
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 430px;
+            align-items: center;
+            gap: 90px;
+            padding: 60px 0;
+        }
+
+        .auth-intro-eyebrow {
+            color: #5d43d6;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        .auth-intro h1 {
+            margin: 0;
+            max-width: 560px;
+            font-size: clamp(43px, 5vw, 65px);
+            line-height: 1;
+            letter-spacing: -.06em;
+        }
+
+        .auth-intro h1 span {
+            color: #5d43d6;
+        }
+
+        .auth-intro p {
+            max-width: 540px;
+            color: #70706d;
+            line-height: 1.75;
+            font-size: 15px;
+            margin-top: 22px;
+        }
+
+        .auth-points {
+            display: grid;
+            gap: 11px;
+            margin-top: 28px;
+        }
+
+        .auth-point {
+            display: flex;
+            gap: 11px;
+            align-items: center;
+            color: #555;
+            font-size: 13px;
+        }
+
+        .auth-point-mark {
+            width: 23px;
+            height: 23px;
+            border-radius: 7px;
+            background: #eeeafb;
+            color: #5d43d6;
+            display: grid;
+            place-items: center;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .auth-card {
+            background: #fff;
+            border: 1px solid #deded9;
+            border-radius: 18px;
+            padding: 34px;
+            box-shadow:
+                0 22px 55px rgba(20,20,20,.09),
+                0 4px 14px rgba(20,20,20,.04);
+        }
+
+        .auth-card-header h2 {
+            margin: 0;
+            font-size: 28px;
+            letter-spacing: -.045em;
+        }
+
+        .auth-card-header p {
+            margin: 8px 0 26px;
+            color: #777;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .auth-form {
+            display: grid;
+            gap: 17px;
+        }
+
+        .auth-field {
+            display: grid;
+            gap: 7px;
+        }
+
+        .auth-field label {
+            font-size: 12px;
+            font-weight: 750;
+            color: #3d3d3d;
+        }
+
+        .auth-field input {
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid #d9d9d5;
+            background: #fafaf8;
+            border-radius: 10px;
+            padding: 13px 14px;
+            font: inherit;
+            color: #171717;
+            outline: none;
+            transition: .2s ease;
+        }
+
+        .auth-field input:focus {
+            border-color: #8f7be5;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(93,67,214,.08);
+        }
+
+        .auth-submit {
+            border: 0;
+            border-radius: 10px;
+            padding: 14px;
+            background: #171717;
+            color: #fff;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: .2s ease;
+        }
+
+        .auth-submit:hover {
+            background: #2a2a2a;
+            transform: translateY(-1px);
+        }
+
+        .auth-submit:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .auth-status {
+            min-height: 18px;
+            margin: 0;
+            color: #5d43d6;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin: 21px 0 0;
+            color: #777;
+            font-size: 12px;
+        }
+
+        .auth-switch a {
+            color: #5d43d6;
+            font-weight: 750;
+            text-decoration: none;
+        }
+
+        .auth-requirement {
+            margin-top: -5px;
+            color: #8a8a86;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 850px) {
+            .auth-layout {
+                grid-template-columns: 1fr;
+                gap: 45px;
+                padding: 55px 0;
+            }
+
+            .auth-intro {
+                text-align: center;
+            }
+
+            .auth-intro p {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .auth-points {
+                width: fit-content;
+                margin-left: auto;
+                margin-right: auto;
+                text-align: left;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .auth-card {
+                padding: 25px;
+            }
+
+            .auth-intro h1 {
+                font-size: 43px;
+            }
+        }
+    </style>
 
 </head>
 
-
 <body class="auth-page">
 
+<header class="auth-header">
 
-<div class="auth-shell">
+    <a
+        href="index.html"
+        class="auth-brand"
+    >
 
+        <span class="auth-brand-mark">
 
-    <!-- =====================================================
-         LEFT SIDE
-    ====================================================== -->
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+            >
+                <path
+                    d="M12 2.5L13.9 8.1L19.5 10L13.9 11.9L12 17.5L10.1 11.9L4.5 10L10.1 8.1L12 2.5Z"
+                    fill="currentColor"
+                />
+            </svg>
 
-    <div class="auth-side">
+        </span>
 
-        <a
-            href="index.html"
-            class="public-logo"
-        >
+        ReadlyAI
 
-            <span class="public-logo-mark">
-                AI
-            </span>
+    </a>
 
-            <span>
-                AI Reading
-            </span>
+    <a
+        href="index.html"
+        class="auth-home-link"
+    >
+        Back to home
+    </a>
 
-        </a>
-
-
-        <div class="auth-side-content">
-
-            <span class="hero-label">
-                ACADEMIC READING WORKSPACE
-            </span>
-
-            <h1>
-
-                Build your
-                <span>research workspace.</span>
-
-            </h1>
+</header>
 
 
-            <p>
+<main class="auth-layout">
 
-                Create an account to organise academic
-                papers, summaries, quizzes and reading history.
+    <section class="auth-intro">
 
-            </p>
+        <div class="auth-intro-eyebrow">
+            Start your academic workspace
+        </div>
+
+        <h1>
+            Read with
+            <span>purpose.</span>
+        </h1>
+
+        <p>
+            Create your ReadlyAI account and keep your academic
+            reading sessions, quiz results, and research history
+            together in one workspace.
+        </p>
+
+        <div class="auth-points">
+
+            <div class="auth-point">
+                <span class="auth-point-mark">01</span>
+                Upload research papers
+            </div>
+
+            <div class="auth-point">
+                <span class="auth-point-mark">02</span>
+                Work through guided reading
+            </div>
+
+            <div class="auth-point">
+                <span class="auth-point-mark">03</span>
+                Check and retain what you learned
+            </div>
 
         </div>
 
-
-        <div class="auth-side-footer">
-
-            AI-Assisted Academic Reading Tool
-
-        </div>
-
-    </div>
+    </section>
 
 
+    <section class="auth-card">
 
-    <!-- =====================================================
-         RIGHT SIDE
-    ====================================================== -->
-
-    <div class="auth-main">
-
-        <a
-            href="index.html"
-            class="back-link"
-        >
-
-            ← Back to home
-
-        </a>
-
-
-
-        <div class="auth-form-container">
-
-
-            <span class="hero-label">
-
-                GET STARTED
-
-            </span>
-
-
+        <div class="auth-card-header">
 
             <h2>
-
-                Create account
-
+                Create your account
             </h2>
 
-
-
-            <p class="auth-description">
-
-                Create your account to start using
-                the academic reading workspace.
-
+            <p>
+                Choose a username and create a password.
             </p>
 
+        </div>
 
 
-            <!-- =================================================
-                 REGISTER FORM
-            ================================================== -->
+        <form
+            id="registerForm"
+            class="auth-form"
+        >
 
-            <form id="registerForm">
-
+            <div class="auth-field">
 
                 <label for="registerUsername">
-
                     Username
-
                 </label>
-
 
                 <input
                     type="text"
                     id="registerUsername"
-                    placeholder="Choose a username"
+                    name="username"
                     autocomplete="username"
+                    placeholder="Choose a username"
+                    minlength="3"
                     required
                 >
-
-
-
-                <label for="registerPassword">
-
-                    Password
-
-                </label>
-
-
-                <input
-                    type="password"
-                    id="registerPassword"
-                    placeholder="Create a password"
-                    autocomplete="new-password"
-                    required
-                >
-
-
-
-                <label for="confirmPassword">
-
-                    Confirm Password
-
-                </label>
-
-
-                <input
-                    type="password"
-                    id="confirmPassword"
-                    placeholder="Enter your password again"
-                    autocomplete="new-password"
-                    required
-                >
-
-
-
-                <button
-                    type="submit"
-                    id="registerButton"
-                    class="auth-submit"
-                >
-
-                    Create Account
-
-                </button>
-
-
-
-                <p
-                    id="registerStatus"
-                    class="auth-status"
-                ></p>
-
-
-            </form>
-
-
-
-            <!-- =================================================
-                 LOGIN LINK
-            ================================================== -->
-
-            <div class="auth-switch">
-
-                <span>
-
-                    Already have an account?
-
-                </span>
-
-
-                <a href="login.html">
-
-                    Sign in
-
-                </a>
 
             </div>
 
 
-        </div>
+            <div class="auth-field">
 
-    </div>
+                <label for="registerPassword">
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    id="registerPassword"
+                    name="password"
+                    autocomplete="new-password"
+                    placeholder="Create a password"
+                    minlength="4"
+                    required
+                >
+
+            </div>
 
 
-</div>
+            <div class="auth-field">
+
+                <label for="confirmPassword">
+                    Confirm password
+                </label>
+
+                <input
+                    type="password"
+                    id="confirmPassword"
+                    name="confirmPassword"
+                    autocomplete="new-password"
+                    placeholder="Enter your password again"
+                    minlength="4"
+                    required
+                >
+
+            </div>
 
 
-<!-- ==========================================================
-     AUTH JAVASCRIPT
-=========================================================== -->
+            <div class="auth-requirement">
+                Username must contain at least 3 characters.
+                Password must contain at least 4 characters.
+            </div>
 
-<script
-    src="auth.js"
-    defer
-></script>
 
+            <p
+                id="registerStatus"
+                class="auth-status"
+                aria-live="polite"
+            ></p>
+
+
+            <button
+                type="submit"
+                id="registerButton"
+                class="auth-submit"
+            >
+                Create account
+            </button>
+
+        </form>
+
+
+        <p class="auth-switch">
+            Already have an account?
+            <a href="login.html">
+                Log in
+            </a>
+        </p>
+
+    </section>
+
+</main>
+
+
+<script src="auth.js"></script>
 
 </body>
-
 </html>
