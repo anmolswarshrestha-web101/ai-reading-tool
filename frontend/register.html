@@ -11,7 +11,7 @@
 
     <title>ReadlyAI — Create Account</title>
 
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=workflow-auth-fixes-20261204">
 
     <style>
         .auth-page {
@@ -273,6 +273,69 @@
                 font-size: 43px;
             }
         }
+    
+
+        /* ReadlyAI auth interaction and visibility fixes */
+        .auth-home-link,
+        .auth-home-link:visited,
+        .auth-home-link:hover,
+        .auth-home-link:focus,
+        .auth-home-link:active {
+            display: inline-flex;
+            align-items: center;
+            position: relative;
+            z-index: 20;
+            color: #21183d !important;
+            background: transparent !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+            text-decoration: none !important;
+            outline-offset: 4px;
+        }
+
+        .auth-home-link:hover,
+        .auth-home-link:focus-visible {
+            color: #5d43d6 !important;
+            text-decoration: underline !important;
+            text-underline-offset: 4px;
+        }
+
+        .auth-field input,
+        .auth-field input:hover,
+        .auth-field input:focus,
+        .auth-field input:active {
+            background-color: #181522 !important;
+            color: #ffffff !important;
+            -webkit-text-fill-color: #ffffff !important;
+            caret-color: #c5adff !important;
+            border-color: #6f5aaf !important;
+        }
+
+        .auth-field input::placeholder {
+            color: #c4bfd1 !important;
+            -webkit-text-fill-color: #c4bfd1 !important;
+            opacity: 1 !important;
+        }
+
+        .auth-field input:focus {
+            background-color: #181522 !important;
+            color: #ffffff !important;
+            -webkit-text-fill-color: #ffffff !important;
+            border-color: #a98cff !important;
+            box-shadow: 0 0 0 3px rgba(93, 67, 214, .18) !important;
+        }
+
+        .auth-field input:-webkit-autofill,
+        .auth-field input:-webkit-autofill:hover,
+        .auth-field input:-webkit-autofill:focus,
+        .auth-field input:-webkit-autofill:active {
+            -webkit-text-fill-color: #ffffff !important;
+            caret-color: #c5adff !important;
+            -webkit-box-shadow: 0 0 0 1000px #181522 inset !important;
+            box-shadow: 0 0 0 1000px #181522 inset !important;
+            border: 1px solid #6f5aaf !important;
+        }
+
     </style>
 
 </head>

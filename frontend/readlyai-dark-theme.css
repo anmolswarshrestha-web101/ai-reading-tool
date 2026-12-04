@@ -1,0 +1,568 @@
+
+/* =========================================================
+   READLYAI — DARK ACADEMIC WORKSPACE THEME
+   Visual-only layer. Existing HTML IDs, routes and JS are unchanged.
+   ========================================================= */
+
+body.app-page {
+    --bg: #090910;
+    --surface: #11111d;
+    --surface-soft: #171727;
+    --surface-muted: #1d1d30;
+    --sidebar: #0d0d17;
+    --sidebar-soft: #151525;
+    --text: #f4f2ff;
+    --text-secondary: #b7b4ca;
+    --text-muted: #85829e;
+    --border: rgba(185, 167, 255, .15);
+    --border-strong: rgba(185, 167, 255, .27);
+    --accent: #a78bfa;
+    --accent-dark: #8b5cf6;
+    --accent-soft: rgba(139, 92, 246, .15);
+    --success: #54d6a0;
+    --success-soft: rgba(84, 214, 160, .12);
+    --warning: #f4c66a;
+    --warning-soft: rgba(244, 198, 106, .12);
+    --danger: #ff858e;
+    --danger-soft: rgba(255, 133, 142, .12);
+    background: #090910 !important;
+    color: var(--text) !important;
+}
+
+.app-page .app-shell {
+    color: var(--text);
+    background:
+        radial-gradient(ellipse at 78% 0%, rgba(111, 70, 220, .17), transparent 34%),
+        radial-gradient(ellipse at 12% 85%, rgba(57, 40, 110, .13), transparent 34%),
+        #090910;
+}
+
+.app-page .app-shell::before,
+.app-page .app-shell::after {
+    opacity: .12;
+}
+
+.app-page .sidebar {
+    background: rgba(13, 13, 23, .94);
+    border-right: 1px solid var(--border);
+    box-shadow: 12px 0 40px rgba(0,0,0,.18);
+}
+
+.app-page .brand strong,
+.app-page .brand-name,
+.app-page .sidebar-user-info strong,
+.app-page .page-header h1,
+.app-page .reading-header h1,
+.app-page .section-heading-row h2,
+.app-page .reading-card-header h2,
+.app-page .dashboard-hero h2,
+.app-page .upload-info-card h3 {
+    color: #f7f5ff;
+}
+
+.app-page .brand-mark {
+    color: #d7c7ff;
+    background: linear-gradient(145deg, rgba(139,92,246,.28), rgba(72,48,133,.2));
+    border: 1px solid rgba(185,167,255,.32);
+    box-shadow: 0 0 24px rgba(139,92,246,.16);
+}
+
+.app-page .brand span:not(.brand-mark),
+.app-page .sidebar-user-info span,
+.app-page .page-subtitle,
+.app-page .eyebrow,
+.app-page .paper-meta,
+.app-page .card-description {
+    color: #9995b3;
+}
+
+.app-page .sidebar-user {
+    border-bottom-color: var(--border);
+}
+
+.app-page .sidebar-avatar {
+    background: linear-gradient(145deg, #9b7bff, #5b3bb6);
+    color: white;
+    box-shadow: 0 0 22px rgba(139,92,246,.25);
+}
+
+.app-page .nav-button {
+    color: #aaa6c1;
+    border: 1px solid transparent;
+    background: transparent;
+}
+
+.app-page .nav-button:hover {
+    color: #fff;
+    background: rgba(255,255,255,.045);
+    border-color: var(--border);
+}
+
+.app-page .nav-button.active {
+    color: #e5dcff;
+    background: linear-gradient(100deg, rgba(139,92,246,.24), rgba(139,92,246,.08));
+    border-color: rgba(185,167,255,.22);
+    box-shadow: inset 3px 0 #a78bfa, 0 8px 24px rgba(0,0,0,.12);
+}
+
+.app-page .nav-icon {
+    color: #b9a7ff;
+}
+
+.app-page .logout-button {
+    color: #ff9ba3;
+    background: rgba(255,133,142,.07);
+}
+
+.app-page .main-content {
+    background: transparent;
+}
+
+.app-page .page-header {
+    border-bottom-color: var(--border);
+}
+
+.app-page .dashboard-hero {
+    position: relative;
+    overflow: hidden;
+    color: #f8f6ff;
+    border: 1px solid rgba(185,167,255,.22);
+    background:
+        radial-gradient(circle at 78% 48%, rgba(126,87,255,.3), transparent 29%),
+        linear-gradient(115deg, #17132b 0%, #17152b 50%, #101827 100%);
+    box-shadow: 0 22px 65px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.06);
+}
+
+.app-page .dashboard-hero::after {
+    content: "";
+    position: absolute;
+    width: 340px;
+    height: 340px;
+    right: -110px;
+    top: -150px;
+    border-radius: 50%;
+    border: 1px solid rgba(185,167,255,.18);
+    box-shadow: 0 0 0 28px rgba(185,167,255,.025), 0 0 0 58px rgba(185,167,255,.02);
+    pointer-events: none;
+}
+
+.app-page .dashboard-hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.app-page .dashboard-hero h2 {
+    color: #fff;
+}
+
+.app-page .dashboard-hero p {
+    color: #c4bfdc;
+}
+
+.app-page .hero-badge {
+    color: #d8caff;
+    background: rgba(155,125,255,.15);
+    border: 1px solid rgba(185,167,255,.24);
+}
+
+.app-page .hero-document {
+    background: linear-gradient(155deg, #292444, #171727);
+    border: 1px solid rgba(196,177,255,.3);
+    box-shadow: 0 25px 70px rgba(0,0,0,.42), 0 0 50px rgba(139,92,246,.2);
+}
+
+.app-page .document-line {
+    background: rgba(221,214,255,.2);
+}
+
+.app-page .document-line.large,
+.app-page .document-section-title {
+    background: rgba(221,214,255,.42);
+}
+
+.app-page .document-highlight {
+    background: rgba(139,92,246,.32);
+}
+
+.app-page .primary-button,
+.app-page .small-button,
+.app-page .quiz-submit,
+.app-page .completion-button {
+    color: #fff;
+    border: 1px solid rgba(210,194,255,.22);
+    background: linear-gradient(110deg, #8055ec, #6842d3);
+    box-shadow: 0 8px 24px rgba(105,66,211,.25);
+}
+
+.app-page .primary-button:hover,
+.app-page .small-button:hover,
+.app-page .quiz-submit:hover,
+.app-page .completion-button:hover {
+    background: linear-gradient(110deg, #966fff, #7954e7);
+    box-shadow: 0 12px 30px rgba(105,66,211,.35);
+}
+
+.app-page .dashboard-history,
+.app-page .reading-card,
+.app-page .upload-card,
+.app-page .upload-info-card,
+.app-page .history-page-list,
+.app-page .summary-card {
+    color: var(--text);
+    background: linear-gradient(145deg, rgba(23,23,39,.96), rgba(17,17,29,.96));
+    border: 1px solid var(--border);
+    box-shadow: 0 14px 38px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.025);
+}
+
+.app-page .section-heading-row h2,
+.app-page .reading-card-header h2 {
+    color: #f1edff;
+}
+
+.app-page .text-button {
+    color: #b9a7ff;
+}
+
+.app-page .text-button:hover {
+    color: #ded3ff;
+}
+
+.app-page .history-item,
+.app-page .history-row,
+.app-page .history-card,
+.app-page .history-list > *,
+.app-page .history-page-list > * {
+    color: #e9e5f8;
+    background: rgba(255,255,255,.035);
+    border-color: var(--border);
+}
+
+.app-page .history-item p,
+.app-page .history-row p,
+.app-page .history-card p,
+.app-page .history-list small,
+.app-page .history-page-list small {
+    color: #aaa6c1;
+}
+
+.app-page .upload-layout {
+    color: var(--text);
+}
+
+.app-page .file-drop-area {
+    color: #ded9f2;
+    background: rgba(139,92,246,.07);
+    border: 1.5px dashed rgba(185,167,255,.38);
+}
+
+.app-page .file-drop-area:hover,
+.app-page .file-drop-area.dragover {
+    background: rgba(139,92,246,.14);
+    border-color: #a78bfa;
+}
+
+.app-page .upload-icon,
+.app-page .file-drop-icon {
+    color: #c3adff;
+    background: rgba(139,92,246,.16);
+}
+
+.app-page .selected-file {
+    color: #e7e1fa;
+    background: rgba(255,255,255,.045);
+    border-color: var(--border);
+}
+
+.app-page input,
+.app-page textarea,
+.app-page select {
+    color: #f5f2ff;
+    background: #11111d;
+    border-color: rgba(185,167,255,.23);
+}
+
+.app-page input::placeholder,
+.app-page textarea::placeholder {
+    color: #77738e;
+}
+
+.app-page input:focus,
+.app-page textarea:focus,
+.app-page select:focus {
+    border-color: #a78bfa;
+    box-shadow: 0 0 0 3px rgba(139,92,246,.14);
+    outline: none;
+}
+
+.app-page .workflow-item {
+    color: #e6e1f5;
+    border-color: var(--border);
+    background: rgba(255,255,255,.035);
+}
+
+.app-page .workflow-item p,
+.app-page .workflow-item span {
+    color: #aaa6c1;
+}
+
+.app-page .reading-overview {
+    color: #f4f0ff;
+    background: linear-gradient(120deg, rgba(111,75,192,.2), rgba(37,34,62,.65));
+    border: 1px solid rgba(185,167,255,.2);
+}
+
+.app-page .reading-overview p,
+.app-page .reading-overview-copy {
+    color: #c7c1dd;
+}
+
+.app-page .reading-stage {
+    color: #aaa6c1;
+    background: rgba(255,255,255,.035);
+    border-color: var(--border);
+}
+
+.app-page .reading-stage.active,
+.app-page .reading-stage.complete {
+    color: #e7dcff;
+    background: rgba(139,92,246,.17);
+    border-color: rgba(185,167,255,.32);
+}
+
+.app-page .reading-output,
+.app-page .guided-content,
+.app-page .question-result,
+.app-page .quiz-container,
+.app-page .quiz-result {
+    color: #e9e5f8;
+    background: rgba(255,255,255,.025);
+    border-color: var(--border);
+}
+
+.app-page .empty-reading-state,
+.app-page .quiz-locked {
+    color: #aaa6c1;
+    background: rgba(255,255,255,.025);
+    border-color: var(--border);
+}
+
+.app-page .guided-status {
+    color: #d6c8ff;
+    background: rgba(139,92,246,.14);
+}
+
+.app-page .question-form {
+    background: rgba(255,255,255,.035);
+    border-color: var(--border);
+}
+
+.app-page .question-form textarea {
+    background: transparent;
+}
+
+.app-page .quiz-lock-icon,
+.app-page .completion-icon {
+    color: #c6b2ff;
+    background: rgba(139,92,246,.16);
+}
+
+.app-page .completion-card {
+    color: #f4f0ff;
+    background: linear-gradient(145deg, #1b1730, #11111d);
+    border-color: rgba(185,167,255,.25);
+}
+
+.app-page .hidden {
+    display: none !important;
+}
+
+/* Login and registration pages */
+body.auth-page {
+    color: #f4f2ff !important;
+    background:
+        radial-gradient(ellipse at 78% 10%, rgba(111,70,220,.2), transparent 35%),
+        #090910 !important;
+}
+
+.auth-page .auth-header {
+    border-bottom-color: rgba(185,167,255,.15);
+}
+
+.auth-page .auth-brand,
+.auth-page .auth-card-header h2,
+.auth-page .auth-intro h1 {
+    color: #f7f5ff;
+}
+
+.auth-page .auth-home-link,
+.auth-page .auth-intro p,
+.auth-page .auth-card-header p,
+.auth-page .auth-switch {
+    color: #aaa6c1;
+}
+
+.auth-page .auth-card {
+    color: #f4f2ff;
+    background: linear-gradient(145deg, #19192a, #11111d);
+    border: 1px solid rgba(185,167,255,.2);
+    box-shadow: 0 24px 70px rgba(0,0,0,.38);
+}
+
+.auth-page .auth-field label {
+    color: #dcd7ed;
+}
+
+.auth-page .auth-field input {
+    color: #f6f3ff;
+    background: #0d0d18;
+    border-color: rgba(185,167,255,.22);
+}
+
+.auth-page .auth-field input::placeholder {
+    color: #77738e;
+}
+
+.auth-page .auth-submit {
+    color: #fff;
+    background: linear-gradient(110deg, #8055ec, #6842d3);
+}
+
+.auth-page .auth-point {
+    color: #c4bfd8;
+}
+
+.auth-page .auth-point-mark {
+    color: #d9ccff;
+    background: rgba(139,92,246,.18);
+}
+
+.auth-page .auth-status {
+    color: #f0eaff;
+    background: rgba(139,92,246,.13);
+    border-color: rgba(185,167,255,.22);
+}
+
+@media (max-width: 900px) {
+    .app-page .sidebar {
+        background: rgba(13,13,23,.98);
+    }
+}
+
+@media (max-width: 640px) {
+    .app-page .dashboard-hero {
+        background:
+            radial-gradient(circle at 80% 20%, rgba(126,87,255,.22), transparent 35%),
+            linear-gradient(135deg, #17132b, #101827);
+    }
+}
+
+/* =========================================================
+   READABILITY + ROUNDED COMPONENTS PASS
+   Strong contrast for secondary copy and consistent soft corners.
+   ========================================================= */
+.app-page {
+    --text-secondary: #e2def0;
+    --text-muted: #d0cbe0;
+}
+.app-page .brand span:not(.brand-mark),
+.app-page .sidebar-user-info span,
+.app-page .page-subtitle,
+.app-page .eyebrow,
+.app-page .paper-meta,
+.app-page .card-description,
+.app-page .history-item p,
+.app-page .history-row p,
+.app-page .history-card p,
+.app-page .history-list small,
+.app-page .history-page-list small,
+.app-page .workflow-item p,
+.app-page .workflow-item span,
+.app-page .reading-overview p,
+.app-page .reading-overview-copy,
+.app-page .reading-stage,
+.app-page .empty-reading-state,
+.app-page .quiz-locked {
+    color: #e1ddef !important;
+    font-weight: 600;
+}
+.app-page .page-subtitle,
+.app-page .card-description,
+.app-page .reading-overview-copy {
+    line-height: 1.65;
+}
+.app-page .eyebrow {
+    color: #cfc4ff !important;
+    font-weight: 800;
+    letter-spacing: .09em;
+}
+.app-page .dashboard-history,
+.app-page .reading-card,
+.app-page .upload-card,
+.app-page .upload-info-card,
+.app-page .history-page-list,
+.app-page .summary-card,
+.app-page .history-item,
+.app-page .history-row,
+.app-page .history-card,
+.app-page .history-list > *,
+.app-page .history-page-list > *,
+.app-page .workflow-item,
+.app-page .reading-overview,
+.app-page .reading-output,
+.app-page .guided-content,
+.app-page .question-result,
+.app-page .quiz-container,
+.app-page .quiz-result,
+.app-page .empty-reading-state,
+.app-page .quiz-locked,
+.app-page .question-form,
+.app-page .completion-card,
+.app-page .file-drop-area,
+.app-page .selected-file,
+.app-page .dashboard-hero,
+.app-page .nav-button,
+.auth-page .auth-card,
+.auth-page .auth-status,
+.auth-page .auth-submit,
+.auth-page .auth-field input {
+    border-radius: 18px !important;
+}
+.app-page .history-item,
+.app-page .history-row,
+.app-page .history-card,
+.app-page .history-list > *,
+.app-page .history-page-list > * {
+    border: 1px solid rgba(185,167,255,.22) !important;
+    border-radius: 16px !important;
+    padding: 14px 16px;
+    margin: 8px 0;
+    background: linear-gradient(135deg, rgba(139,92,246,.11), rgba(255,255,255,.045)) !important;
+}
+.app-page .history-item strong,
+.app-page .history-row strong,
+.app-page .history-card strong,
+.app-page .history-list strong,
+.app-page .history-page-list strong,
+.app-page .dashboard-history h2,
+.app-page .dashboard-history h3 {
+    color: #fff !important;
+    font-weight: 800;
+}
+.app-page button,
+.app-page .primary-button,
+.app-page .small-button,
+.app-page .quiz-submit,
+.app-page .completion-button,
+.auth-page button {
+    border-radius: 14px;
+}
+.app-page .nav-button { border-radius: 13px !important; }
+.app-page .sidebar,
+.app-page .dashboard-history,
+.app-page .reading-card,
+.app-page .upload-card,
+.app-page .upload-info-card,
+.app-page .history-page-list,
+.app-page .summary-card {
+    border-radius: 20px !important;
+}

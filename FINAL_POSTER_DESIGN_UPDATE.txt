@@ -1,0 +1,9 @@
+READLYAI — POSTER-MATCHING DESIGN UPDATE
+
+This update restores the dark charcoal / deep-purple academic workspace theme inspired by the approved poster design.
+
+Visual changes: dark workspace panels, lavender accents, rounded cards, strong readable text, visible 01 Orient / 02 Analyse / 03 Check progress stages, dark guided-reading panels, stable dark authentication inputs, and plain-text auth success messages.
+
+The Flask backend, database, routes, application JavaScript, and existing HTML IDs are preserved.
+
+To apply: replace the existing project with this extracted folder after making a backup. Hard-refresh the browser with Ctrl+F5.

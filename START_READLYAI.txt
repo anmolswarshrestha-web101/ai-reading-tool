@@ -1,0 +1,28 @@
+READLYAI — UPDATED DARK WORKSPACE THEME
+
+WHAT CHANGED
+- Added frontend/readlyai-dark-theme.css.
+- Linked it from app.html, login.html and register.html.
+- This is a visual-only frontend theme. Existing HTML structure, JavaScript IDs,
+  Flask routes, database code, authentication, upload, summary, guided reading,
+  quiz and history logic have not been intentionally changed.
+- The public landing page was already using a dark visual style and was left intact.
+
+HOW TO START ON WINDOWS (PowerShell)
+1. Open PowerShell in the project folder:
+   cd "$HOME\OneDrive\Desktop\ai-reading-tool"
+
+2. Activate your existing virtual environment:
+   .\.venv\Scripts\Activate.ps1
+
+3. Start the Flask backend (there is no server.py in this project):
+   python backend\app.py
+
+4. Open this address in your browser:
+   http://127.0.0.1:5000
+
+IMPORTANT
+- Do not run `py server.py`; the actual Flask entry point is backend/app.py.
+- Keep the PowerShell window open while using the website.
+- If your environment is not at .venv, activate the environment you already use.
+- Make a backup of your project folder before replacing files.

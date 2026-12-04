@@ -1,8 +1,8 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 
 <html lang="en"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>ReadlyAI — Academic Reading, Made Clear</title> <meta name="description" content="ReadlyAI helps students understand academic research papers through AI-assisted summaries, guided reading and knowledge checks.">
 
-<link rel="stylesheet" href="/style.css?v=week2-final">
+<link rel="stylesheet" href="/style.css?v=readlyai-contrast-20261204">
 
 <style>
 /* ONLY FIX: GET STARTED BUTTON */
@@ -1277,6 +1277,290 @@
     visibility: visible !important;
     -webkit-text-fill-color: #888891 !important;
     font-weight: 500 !important;
+}
+
+
+
+/* ============================================================
+   READLYAI HOMEPAGE — ACCESSIBILITY / CONTRAST REPAIR
+   Explicitly sets readable colours for each background section.
+   Overrides earlier conflicting homepage typography rules.
+   ============================================================ */
+
+/* Base light canvas and readable navigation */
+body.public-page {
+    background: #faf9ff !important;
+    color: #111116 !important;
+}
+.public-page .public-header,
+.public-page .public-nav,
+.public-page .public-logo,
+.public-page .readly-wordmark {
+    color: #111116 !important;
+}
+.public-page .public-nav-link,
+.public-page .public-login-button {
+    color: #292933 !important;
+    font-weight: 800 !important;
+    opacity: 1 !important;
+    -webkit-text-fill-color: #292933 !important;
+}
+.public-page .public-nav-link:hover,
+.public-page .public-login-button:hover {
+    color: #6d28d9 !important;
+    -webkit-text-fill-color: #6d28d9 !important;
+}
+.public-page .public-nav-button {
+    background: #111116 !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    font-weight: 900 !important;
+}
+
+/* Hero: black means black; purple means strong purple */
+.public-page .hero-content h1 {
+    color: #111116 !important;
+    -webkit-text-fill-color: #111116 !important;
+    font-weight: 900 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    text-shadow: none !important;
+}
+.public-page .hero-content h1 span {
+    color: #6d28d9 !important;
+    -webkit-text-fill-color: #6d28d9 !important;
+    font-weight: 900 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+.public-page .hero-label,
+.public-page .features-heading .hero-label,
+.public-page .cta-content .hero-label {
+    color: #6d28d9 !important;
+    -webkit-text-fill-color: #6d28d9 !important;
+    font-weight: 900 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+.public-page .hero-label-dot {
+    background: #6d28d9 !important;
+    opacity: 1 !important;
+}
+.public-page .hero-description,
+.public-page .hero-content .hero-description {
+    color: #292933 !important;
+    -webkit-text-fill-color: #292933 !important;
+    font-weight: 750 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+.public-page .hero-note {
+    color: #292933 !important;
+    -webkit-text-fill-color: #292933 !important;
+    font-weight: 800 !important;
+    opacity: 1 !important;
+}
+.public-page .hero-note span {
+    color: #6d28d9 !important;
+    -webkit-text-fill-color: #6d28d9 !important;
+}
+.public-page .hero-primary-button {
+    background: #8b5cf6 !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    font-weight: 900 !important;
+}
+.public-page .hero-secondary-button {
+    background: #ffffff !important;
+    border: 1px solid #b8b8c5 !important;
+    color: #111116 !important;
+    -webkit-text-fill-color: #111116 !important;
+    font-weight: 900 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+/* Intro workflow strip on the light background */
+.public-page .intro-strip {
+    background: #faf9ff !important;
+    border-color: #dedbe8 !important;
+}
+.public-page .intro-item strong {
+    color: #111116 !important;
+    -webkit-text-fill-color: #111116 !important;
+    font-weight: 900 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+.public-page .intro-item span {
+    color: #3f3f4b !important;
+    -webkit-text-fill-color: #3f3f4b !important;
+    font-weight: 750 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+.public-page .intro-divider {
+    background: #d1cddd !important;
+}
+
+/* Features section: strong heading; dark cards with white text */
+.public-page .features-section {
+    background: #faf9ff !important;
+}
+.public-page .features-heading h2 {
+    color: #111116 !important;
+    -webkit-text-fill-color: #111116 !important;
+    font-weight: 900 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+.public-page .features-heading h2 span {
+    color: #6d28d9 !important;
+    -webkit-text-fill-color: #6d28d9 !important;
+    font-weight: 900 !important;
+}
+.public-page .feature-card {
+    background: #111116 !important;
+    border-color: #34313f !important;
+    border-radius: 18px !important;
+}
+.public-page .feature-card-number {
+    color: #d4d4dc !important;
+    -webkit-text-fill-color: #d4d4dc !important;
+    font-weight: 800 !important;
+}
+.public-page .feature-icon {
+    color: #b69cff !important;
+    -webkit-text-fill-color: #b69cff !important;
+    font-weight: 900 !important;
+}
+.public-page .feature-card h3 {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    font-weight: 900 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+.public-page .feature-card p {
+    color: #e1e1e8 !important;
+    -webkit-text-fill-color: #e1e1e8 !important;
+    font-weight: 700 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+/* How it works: this section has a dark background, so all text is light */
+.public-page .how-section {
+    background: #09090f !important;
+    border-color: #292633 !important;
+}
+.public-page .how-heading {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    font-weight: 900 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    text-shadow: none !important;
+}
+.public-page .how-heading span {
+    color: #b69cff !important;
+    -webkit-text-fill-color: #b69cff !important;
+    font-weight: 900 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+.public-page .how-section .hero-label {
+    color: #c4b5fd !important;
+    -webkit-text-fill-color: #c4b5fd !important;
+    font-weight: 900 !important;
+    opacity: 1 !important;
+}
+.public-page .how-section .hero-description {
+    color: #eeeeF4 !important;
+    -webkit-text-fill-color: #eeeeF4 !important;
+    font-weight: 750 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+.public-page .step-number {
+    color: #b69cff !important;
+    -webkit-text-fill-color: #b69cff !important;
+    font-weight: 900 !important;
+}
+.public-page .step-item h3 {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    font-weight: 900 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+.public-page .step-item p {
+    color: #e1e1e8 !important;
+    -webkit-text-fill-color: #e1e1e8 !important;
+    font-weight: 700 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+/* Final call-to-action and footer on light background */
+.public-page .cta-section {
+    background: #faf9ff !important;
+}
+.public-page .cta-content h2 {
+    color: #111116 !important;
+    -webkit-text-fill-color: #111116 !important;
+    font-weight: 900 !important;
+    opacity: 1 !important;
+}
+.public-page .cta-content h2 span {
+    color: #6d28d9 !important;
+    -webkit-text-fill-color: #6d28d9 !important;
+    font-weight: 900 !important;
+}
+.public-page .cta-content p {
+    color: #292933 !important;
+    -webkit-text-fill-color: #292933 !important;
+    font-weight: 800 !important;
+    opacity: 1 !important;
+}
+.public-page .public-footer {
+    background: #faf9ff !important;
+    border-color: #dedbe8 !important;
+}
+.public-page .footer-brand,
+.public-page .footer-right,
+.public-page .footer-right a {
+    color: #292933 !important;
+    -webkit-text-fill-color: #292933 !important;
+    font-weight: 800 !important;
+    opacity: 1 !important;
+}
+.public-page .footer-right a:hover {
+    color: #6d28d9 !important;
+    -webkit-text-fill-color: #6d28d9 !important;
+}
+
+/* Never allow fading or blend effects to hide the text above */
+.public-page .hero-content h1,
+.public-page .hero-label,
+.public-page .hero-description,
+.public-page .hero-note,
+.public-page .hero-secondary-button,
+.public-page .intro-item strong,
+.public-page .intro-item span,
+.public-page .features-heading h2,
+.public-page .feature-card h3,
+.public-page .feature-card p,
+.public-page .how-heading,
+.public-page .how-section .hero-description,
+.public-page .step-item h3,
+.public-page .step-item p,
+.public-page .cta-content h2,
+.public-page .cta-content p {
+    opacity: 1 !important;
+    visibility: visible !important;
+    filter: none !important;
+    mix-blend-mode: normal !important;
 }
 
 </style>

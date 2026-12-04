@@ -2899,6 +2899,7 @@ padding: 38px clamp(35px, 6vw, 80px);
 
 background: #151515;
 color: #ffffff;
+border-radius: 18px;
 
 }
 
@@ -5698,5 +5699,318 @@ body.app-page .sidebar-nav .nav-button[data-section="historySection"]:hover svg 
 @keyframes readlyai-summary-spin {
     to {
         transform: rotate(360deg);
+    }
+}
+
+/* ============================================================
+   READLYAI — FINAL WORKSPACE / GUIDED READING FIXES
+   Visual-only overrides; existing application logic is unchanged.
+   ============================================================ */
+
+/* Make all three reading stages use one consistent visual treatment. */
+body.app-page .reading-stage,
+body.app-page .reading-stage.active {
+    color: #e9e4ff !important;
+    opacity: 1 !important;
+}
+body.app-page .reading-stage .stage-number,
+body.app-page .reading-stage.active .stage-number {
+    border: 1px solid rgba(185, 167, 255, .58) !important;
+    background: #30264f !important;
+    color: #e8ddff !important;
+    font-weight: 800 !important;
+}
+body.app-page .reading-stage .stage-name {
+    color: #f1edff !important;
+    font-weight: 750 !important;
+}
+
+/* Workflow list: no number column after the decorative numbers are removed. */
+body.app-page .workflow-item {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0 !important;
+}
+body.app-page .workflow-item strong {
+    color: #f5f2ff !important;
+    font-weight: 800 !important;
+}
+body.app-page .workflow-item p {
+    color: #c9c3d8 !important;
+    font-weight: 600 !important;
+}
+
+/* Guided reading progress: remove the outlined status chip. */
+body.app-page .guided-status {
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #d8caff !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+}
+body.app-page #guidedProgressText {
+    display: inline !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #d9cbff !important;
+    box-shadow: none !important;
+}
+
+/* Methodology, Discussion and Limitations: use the dark workspace surface. */
+body.app-page #guidedContent > .guided-card {
+    position: relative !important;
+    padding: 28px 30px 30px !important;
+    background: linear-gradient(145deg, #1c192b 0%, #151321 100%) !important;
+    color: #f4f0ff !important;
+    border: 1px solid rgba(185, 167, 255, .20) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, .20) !important;
+}
+body.app-page #guidedContent .guided-card-number {
+    color: #c5b7f7 !important;
+    font-weight: 800 !important;
+}
+body.app-page #guidedContent .guided-card-heading h3 {
+    color: #ffffff !important;
+    font-weight: 850 !important;
+}
+body.app-page #guidedContent .guided-card-purpose {
+    color: #c9c3d8 !important;
+    font-weight: 600 !important;
+}
+body.app-page #guidedContent .guided-card-complete {
+    border-color: rgba(185, 167, 255, .38) !important;
+    background: rgba(185, 167, 255, .09) !important;
+    color: #c9baff !important;
+}
+body.app-page #guidedContent .guided-found,
+body.app-page #guidedContent .guided-not-found {
+    background: rgba(255, 255, 255, .055) !important;
+    border: 1px solid rgba(255, 255, 255, .12) !important;
+    color: #f3efff !important;
+}
+body.app-page #guidedContent .guided-found strong,
+body.app-page #guidedContent .guided-not-found strong {
+    color: #ffffff !important;
+    font-weight: 800 !important;
+}
+body.app-page #guidedContent .guided-found p,
+body.app-page #guidedContent .guided-not-found p {
+    color: #d0cadf !important;
+    font-weight: 550 !important;
+}
+body.app-page #guidedContent .guided-explanation {
+    background: rgba(185, 167, 255, .085) !important;
+    border-left: 3px solid #a98cff !important;
+    color: #e2dcf2 !important;
+    font-weight: 550 !important;
+}
+body.app-page #guidedContent .guided-question {
+    border-top-color: rgba(255, 255, 255, .13) !important;
+}
+body.app-page #guidedContent .guided-question-number {
+    background: #342953 !important;
+    color: #e4d9ff !important;
+}
+body.app-page #guidedContent .guided-question-text {
+    color: #f5f2ff !important;
+    font-weight: 750 !important;
+}
+body.app-page #guidedContent .guided-answer,
+body.app-page #guidedContent textarea.guided-answer {
+    background: #100e19 !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(185, 167, 255, .28) !important;
+    caret-color: #c5adff !important;
+}
+body.app-page #guidedContent .guided-answer::placeholder,
+body.app-page #guidedContent textarea.guided-answer::placeholder {
+    color: #aaa2bd !important;
+    opacity: 1 !important;
+}
+body.app-page #guidedContent .guided-answer:focus,
+body.app-page #guidedContent textarea.guided-answer:focus {
+    background: #100e19 !important;
+    color: #ffffff !important;
+    border-color: #a98cff !important;
+    box-shadow: 0 0 0 3px rgba(169, 140, 255, .16) !important;
+}
+body.app-page #guidedContent .guided-check {
+    border: 1px solid rgba(185, 167, 255, .38) !important;
+    border-radius: 999px !important;
+    background: #342953 !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+}
+body.app-page #guidedContent .guided-validation {
+    color: #ffd4d4 !important;
+}
+
+/* Recent Activity: keep all content inside one rounded panel, no divider lines. */
+body.app-page .dashboard-history {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    margin: 22px 0 0 !important;
+    padding: 22px 24px !important;
+    border: 1px solid rgba(185, 167, 255, .20) !important;
+    border-radius: 20px !important;
+    background: linear-gradient(145deg, #191625 0%, #12111c 100%) !important;
+    overflow: hidden !important;
+}
+body.app-page .dashboard-history .section-heading-row {
+    align-items: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+}
+body.app-page .dashboard-history .history-list {
+    margin: 12px 0 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+}
+body.app-page .dashboard-history .history-item {
+    border: 0 !important;
+    border-top: 1px solid rgba(255, 255, 255, .08) !important;
+    padding: 14px 0 !important;
+}
+body.app-page .dashboard-history::after,
+body.app-page .dashboard-history .section-heading-row::after {
+    content: none !important;
+    display: none !important;
+}
+
+/* Ensure auth success/error messages are plain text, not alert boxes. */
+.auth-page .auth-status,
+.auth-page #loginStatus,
+.auth-page #registerStatus {
+    display: block !important;
+    min-height: 18px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #49339b !important;
+    font-size: 12px !important;
+    font-weight: 750 !important;
+}
+
+
+
+/* Progress panel must follow the same dark workspace palette. */
+body.app-page #guidedContent > .guided-progress {
+    padding: 20px 22px !important;
+    background: linear-gradient(145deg, #1c192b 0%, #151321 100%) !important;
+    border: 1px solid rgba(185, 167, 255, .20) !important;
+    border-radius: 16px !important;
+    box-shadow: none !important;
+    color: #f5f1ff !important;
+}
+body.app-page #guidedContent .guided-progress-title {
+    color: #ffffff !important;
+    font-weight: 800 !important;
+}
+body.app-page #guidedContent .guided-progress-subtitle,
+body.app-page #guidedContent .guided-progress-status {
+    color: #d0c9e0 !important;
+    font-weight: 600 !important;
+}
+body.app-page #guidedContent .guided-progress-bar {
+    background: rgba(255, 255, 255, .12) !important;
+}
+body.app-page #guidedContent .guided-progress-fill {
+    background: #a98cff !important;
+}
+
+/* No extra separator under Recent Activity or between its heading and list. */
+body.app-page .dashboard-history,
+body.app-page .dashboard-history * {
+    border-bottom-color: transparent !important;
+}
+body.app-page .dashboard-history .history-list,
+body.app-page .dashboard-history .history-item {
+    border-top: 0 !important;
+    border-bottom: 0 !important;
+}
+
+
+/* ============================================================
+   READING WORKFLOW — RESTORE THE DARK PURPLE CARD DESIGN
+   Keep the existing four steps and all application behaviour.
+   ============================================================ */
+body.app-page .upload-info-card {
+    box-sizing: border-box !important;
+    padding: 28px !important;
+    border: 1px solid rgba(185, 167, 255, .24) !important;
+    border-radius: 24px !important;
+    background: linear-gradient(145deg, #1b1730 0%, #12101f 100%) !important;
+    color: #f7f3ff !important;
+    box-shadow: 0 18px 44px rgba(9, 6, 20, .24) !important;
+}
+body.app-page .upload-info-card .eyebrow {
+    margin: 0 0 10px !important;
+    color: #bda7ff !important;
+    font-size: 12px !important;
+    font-weight: 850 !important;
+    letter-spacing: .13em !important;
+    line-height: 1.5 !important;
+}
+body.app-page .upload-info-card h3 {
+    margin: 0 0 22px !important;
+    color: #ffffff !important;
+    font-size: 24px !important;
+    font-weight: 850 !important;
+    letter-spacing: -.035em !important;
+    line-height: 1.25 !important;
+}
+body.app-page .upload-info-card .workflow-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+}
+body.app-page .upload-info-card .workflow-item {
+    display: block !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 16px 18px !important;
+    border: 1px solid rgba(185, 167, 255, .16) !important;
+    border-radius: 18px !important;
+    background: linear-gradient(110deg, rgba(153, 117, 255, .12), rgba(255, 255, 255, .035)) !important;
+    box-shadow: none !important;
+}
+body.app-page .upload-info-card .workflow-item > div {
+    min-width: 0 !important;
+}
+body.app-page .upload-info-card .workflow-item strong {
+    display: block !important;
+    margin: 0 !important;
+    color: #ffffff !important;
+    font-size: 16px !important;
+    font-weight: 850 !important;
+    line-height: 1.4 !important;
+}
+body.app-page .upload-info-card .workflow-item p {
+    margin: 4px 0 0 !important;
+    color: #d6caff !important;
+    font-size: 14px !important;
+    font-weight: 650 !important;
+    line-height: 1.55 !important;
+}
+@media (max-width: 700px) {
+    body.app-page .upload-info-card {
+        padding: 20px !important;
+        border-radius: 20px !important;
+    }
+    body.app-page .upload-info-card h3 {
+        font-size: 21px !important;
+    }
+    body.app-page .upload-info-card .workflow-item {
+        padding: 14px 15px !important;
     }
 }
